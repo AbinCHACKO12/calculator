@@ -36,4 +36,11 @@
         <item quantity="one">%d unread message in the widget</item>
         <item quantity="other">%d unread messages in the widget</item>
     </plurals>
+    <string name="diag_title">Diagnostics</string>
+    <string name="diag_body">If the widget stays empty, tap \"Scan notifications now\" while WhatsApp messages are in your notification bar, then copy this report and send it to whoever helps you.</string>
+    <string name="scan">Scan notifications now</string>
+    <string name="copy">Copy report</string>
+    <string name="copied">Report copied</string>
+    <string name="scan_done">Scanned %d WhatsApp message(s) into the widget</string>
+    <string name="scan_not_running">The notification listener isn\'t running. Turn notification access off and on again for Unread Glance.</string>
 </resources>

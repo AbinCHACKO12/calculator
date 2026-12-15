@@ -44,7 +44,7 @@ public final class MessageStore {
         }
 
         String id() {
-            return chatKey + '|' + sender + '|' + text + '|' + time;
+            return sender + '|' + text + '|' + time;
         }
 
         JSONObject toJson() throws JSONException {

@@ -1,11 +1,15 @@
 package com.abin.unreadwidget;
 
 import android.app.Activity;
+import android.app.NotificationManager;
 import android.appwidget.AppWidgetManager;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.service.notification.NotificationListenerService;
@@ -50,6 +54,31 @@ public class MainActivity extends Activity {
             refresh();
             Toast.makeText(this, R.string.cleared, Toast.LENGTH_SHORT).show();
         });
+
+        findViewById(R.id.scan).setOnClickListener(v -> {
+            if (WhatsAppListener.rescanNow()) {
+                int n = MessageStore.load(this).size();
+                Toast.makeText(this, getString(R.string.scan_done, n), Toast.LENGTH_SHORT).show();
+            } else {
+                NotificationListenerService.requestRebind(new ComponentName(this, WhatsAppListener.class));
+                Toast.makeText(this, R.string.scan_not_running, Toast.LENGTH_LONG).show();
+            }
+            refresh();
+        });
+
+        findViewById(R.id.copy).setOnClickListener(v -> {
+            ClipboardManager cm = getSystemService(ClipboardManager.class);
+            cm.setPrimaryClip(ClipData.newPlainText("Unread Glance report", reportText()));
+            Toast.makeText(this, R.string.copied, Toast.LENGTH_SHORT).show();
+        });
+    }
+
+    private String reportText() {
+        return "Android " + Build.VERSION.RELEASE + " (API " + Build.VERSION.SDK_INT + "), "
+                + Build.MANUFACTURER + " " + Build.MODEL
+                + "\nAccess granted: " + hasNotificationAccess(this)
+                + "\nMessages in widget: " + MessageStore.load(this).size()
+                + "\n" + Diagnostics.report(this);
     }
 
     @Override
@@ -70,12 +99,17 @@ public class MainActivity extends Activity {
         grant.setText(ok ? R.string.grant_again : R.string.grant);
         int n = MessageStore.load(this).size();
         count.setText(getResources().getQuantityString(R.plurals.stored_count, n, n));
+        ((TextView) findViewById(R.id.diag)).setText(reportText());
     }
 
     static boolean hasNotificationAccess(Context ctx) {
+        ComponentName me = new ComponentName(ctx, WhatsAppListener.class);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
+            NotificationManager nm = ctx.getSystemService(NotificationManager.class);
+            if (nm != null) return nm.isNotificationListenerAccessGranted(me);
+        }
         String flat = Settings.Secure.getString(ctx.getContentResolver(), "enabled_notification_listeners");
         if (flat == null) return false;
-        ComponentName me = new ComponentName(ctx, WhatsAppListener.class);
         for (String s : flat.split(":")) {
             ComponentName cn = ComponentName.unflattenFromString(s);
             if (me.equals(cn)) return true;
