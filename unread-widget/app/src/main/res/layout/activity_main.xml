@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <ImageView
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/header_icon_bg"
+            android:contentDescription="@null"
+            android:padding="13dp"
+            android:src="@drawable/ic_chat" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:fontFamily="sans-serif-medium"
+            android:text="@string/setup_title"
+            android:textColor="@color/text_primary"
+            android:textSize="28sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="@string/setup_subtitle"
+            android:textColor="@color/text_secondary"
+            android:textSize="14sp" />
+
+        <!-- Step 1 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:background="@drawable/list_bg"
+            android:orientation="vertical"
+            android:padding="18dp">
+
+            <TextView style="@style/StepTitle" android:text="@string/step1" />
+            <TextView style="@style/StepBody" android:text="@string/step1_body" />
+
+            <TextView
+                android:id="@+id/status"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:fontFamily="sans-serif-medium"
+                android:textSize="14sp" />
+
+            <Button
+                android:id="@+id/grant"
+                style="@style/PrimaryButton" />
+
+            <TextView style="@style/StepBody" android:text="@string/step1_restricted" />
+
+            <Button
+                android:id="@+id/app_info"
+                style="@style/SecondaryButton"
+                android:text="@string/app_info" />
+        </LinearLayout>
+
+        <!-- Step 2 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/list_bg"
+            android:orientation="vertical"
+            android:padding="18dp">
+
+            <TextView style="@style/StepTitle" android:text="@string/step2" />
+            <TextView style="@style/StepBody" android:text="@string/step2_body" />
+
+            <Button
+                android:id="@+id/add_widget"
+                style="@style/PrimaryButton"
+                android:text="@string/add_widget" />
+        </LinearLayout>
+
+        <!-- Info -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/list_bg"
+            android:orientation="vertical"
+            android:padding="18dp">
+
+            <TextView style="@style/StepTitle" android:text="@string/step3" />
+            <TextView style="@style/StepBody" android:text="@string/step3_body" />
+
+            <TextView
+                android:id="@+id/count"
+                style="@style/StepBody"
+                android:layout_marginTop="12dp"
+                android:textColor="@color/text_primary" />
+
+            <Button
+                android:id="@+id/clear"
+                style="@style/SecondaryButton"
+                android:text="@string/clear" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

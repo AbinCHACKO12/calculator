@@ -1,0 +1,62 @@
+# Unread Glance: a WhatsApp unread-messages widget for Android
+
+A home-screen widget that lists your unread WhatsApp messages. It shows 3–4 messages at the
+default size, and the list scrolls, so 10 or more messages fit. It follows the phone's light and
+dark mode.
+
+- Shows the contact or group name, the sender (in groups), the message and the time, with a
+  coloured initial avatar.
+- The header shows the unread count and how many chats they're from.
+- Tap a message or the header to open WhatsApp. Tap ⚙ to open the setup screen.
+- A message leaves the widget once you read the chat in WhatsApp, on this phone or on a linked
+  device. Swiping the notification away keeps it in the widget, because it's still unread.
+- Messages stay on the phone. The app doesn't have the internet permission.
+
+## How it works
+
+WhatsApp has no public API for personal chats, so the app reads the message notifications
+WhatsApp posts. It uses Android's notification-listener feature, the same one smartwatch apps
+use. As a result:
+
+- Android only. iPhone doesn't let apps read other apps' notifications.
+- Messages appear from the moment you grant access. Older ones don't.
+- WhatsApp message notifications must be on, with previews showing. Muted chats don't post
+  notifications, so they don't appear.
+
+## Install (sideload)
+
+1. Download `UnreadGlance.apk` to the phone and open it.
+2. If Android asks, allow your browser or Files app to "install unknown apps".
+3. Open **Unread Glance** → **Allow notification access** → turn on *Unread Glance*.
+   - On Android 13 and later the switch may be greyed out ("Restricted setting"), because the
+     app wasn't installed from the Play Store. Tap **Open App info** → ⋮ (top right) →
+     **Allow restricted settings**, then turn on notification access again.
+4. Tap **Add widget to home screen**, or long-press the home screen → Widgets → Unread Glance.
+   Resize it as you like.
+
+On some phones (Xiaomi, Oppo, Vivo, Samsung with strict battery saving) Android may stop the
+listener in the background. If the widget stops updating, set Unread Glance's battery usage to
+*Unrestricted* in App info.
+
+## Build from source
+
+Requires JDK 17+ and the Android SDK (platform 35).
+
+```sh
+cd unread-widget
+echo "sdk.dir=/path/to/android-sdk" > local.properties
+./gradlew assembleRelease        # → app/build/outputs/apk/release/app-release.apk
+```
+
+The release build is signed with the local debug key. An APK built on another machine has a
+different signature, so you have to uninstall the old app before installing it.
+
+## Code map
+
+| File | Role |
+|------|------|
+| `WhatsAppListener.java` | Notification listener: parses WhatsApp's per-chat message history and removes a chat once it's read |
+| `MessageStore.java` | Stores up to 60 unread messages (newest first) in private app storage and refreshes the widget |
+| `UnreadWidgetProvider.java` | Draws the widget header and connects the scrollable list |
+| `UnreadListService.java` | Builds each message row (avatar, name, time, preview) |
+| `MainActivity.java` | Setup screen: notification access, add widget, clear list |
