@@ -39,9 +39,11 @@ use. As a result:
 4. Tap **Add widget to home screen**, or long-press the home screen → Widgets → Unread Glance.
    Resize it as you like.
 
-On some phones (Xiaomi, Oppo, Vivo, Samsung with strict battery saving) Android may stop the
-listener in the background. If the widget stops updating, set Unread Glance's battery usage to
-*Unrestricted* in App info.
+On some phones (Xiaomi, Oppo, Vivo, Samsung with strict battery saving) Android stops the
+listener in the background. The app checks every 15 minutes and whenever you tap a widget tab,
+restarting the listener and re-reading the notification shade. To stop it being killed in the
+first place, use the setup screen's **Keep it running** section: *Battery: no restrictions* and
+*Allow Autostart* (Xiaomi). On Xiaomi, also lock the app in Recents.
 
 ## Build from source
 

@@ -11,6 +11,7 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.PowerManager;
 import android.provider.Settings;
 import android.service.notification.NotificationListenerService;
 import android.view.View;
@@ -49,6 +50,9 @@ public class MainActivity extends Activity {
             pin.setVisibility(View.GONE);
         }
 
+        findViewById(R.id.battery).setOnClickListener(v -> openBatterySettings());
+        findViewById(R.id.autostart).setOnClickListener(v -> openAutostart());
+
         findViewById(R.id.clear).setOnClickListener(v -> {
             MessageStore.clear(this);
             refresh();
@@ -73,6 +77,48 @@ public class MainActivity extends Activity {
         });
     }
 
+    private void openBatterySettings() {
+        PowerManager pm = getSystemService(PowerManager.class);
+        if (!pm.isIgnoringBatteryOptimizations(getPackageName())) {
+            try {
+                startActivity(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                        Uri.parse("package:" + getPackageName())));
+                return;
+            } catch (Exception ignored) {
+                // fall through to App info
+            }
+        }
+        openAppInfo();
+    }
+
+    /** Xiaomi keeps Autostart in its Security app; other phones get App info. */
+    private void openAutostart() {
+        Intent[] tries = {
+                new Intent().setComponent(new ComponentName("com.miui.securitycenter",
+                        "com.miui.permcenter.autostart.AutoStartManagementActivity")),
+                new Intent("miui.intent.action.OP_AUTO_START").addCategory(Intent.CATEGORY_DEFAULT),
+                new Intent().setComponent(new ComponentName("com.coloros.safecenter",
+                        "com.coloros.safecenter.permission.startup.StartupAppListActivity")),
+                new Intent().setComponent(new ComponentName("com.vivo.permissionmanager",
+                        "com.vivo.permissionmanager.activity.BgStartUpManagerActivity")),
+        };
+        for (Intent i : tries) {
+            try {
+                startActivity(i);
+                Toast.makeText(this, R.string.autostart_hint, Toast.LENGTH_LONG).show();
+                return;
+            } catch (Exception ignored) {
+                // try the next one
+            }
+        }
+        openAppInfo();
+    }
+
+    private void openAppInfo() {
+        startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                Uri.fromParts("package", getPackageName(), null)));
+    }
+
     private String reportText() {
         return "Android " + Build.VERSION.RELEASE + " (API " + Build.VERSION.SDK_INT + "), "
                 + Build.MANUFACTURER + " " + Build.MODEL
@@ -84,10 +130,9 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
-        if (hasNotificationAccess(this)) {
-            // Ask the system to (re)bind the listener in case it was killed.
-            NotificationListenerService.requestRebind(new ComponentName(this, WhatsAppListener.class));
-        }
+        // Restart the listener if the phone stopped it, and keep checking in the background.
+        KeepAlive.ensureListening(this);
+        KeepAlive.schedule(this);
         refresh();
         MessageStore.refreshWidgets(this);
     }
@@ -97,6 +142,10 @@ public class MainActivity extends Activity {
         status.setText(ok ? R.string.status_on : R.string.status_off);
         status.setTextColor(ok ? 0xFF25D366 : 0xFFFF6B6B);
         grant.setText(ok ? R.string.grant_again : R.string.grant);
+        boolean unlimited = getSystemService(PowerManager.class).isIgnoringBatteryOptimizations(getPackageName());
+        TextView battery = findViewById(R.id.battery_status);
+        battery.setText(unlimited ? R.string.battery_on : R.string.battery_off);
+        battery.setTextColor(unlimited ? 0xFF25D366 : 0xFFFF6B6B);
         int n = MessageStore.load(this).size();
         count.setText(getResources().getQuantityString(R.plurals.stored_count, n, n));
         ((TextView) findViewById(R.id.diag)).setText(reportText());

@@ -19,10 +19,25 @@ final class Diagnostics {
     }
 
     /** Any notification at all, from any app: proves Android is delivering them. */
-    static void sawAny(Context ctx) {
+    static void sawAny(Context ctx, String pkg) {
         SharedPreferences p = prefs(ctx);
+        String apps = p.getString("apps", "{}");
+        try {
+            org.json.JSONObject o = new org.json.JSONObject(apps);
+            o.put(pkg, o.optInt(pkg, 0) + 1);
+            apps = o.toString();
+        } catch (org.json.JSONException ignored) {
+            apps = "{}";
+        }
         p.edit().putInt("any_count", p.getInt("any_count", 0) + 1)
-                .putLong("any_at", System.currentTimeMillis()).apply();
+                .putLong("any_at", System.currentTimeMillis())
+                .putString("apps", apps).apply();
+    }
+
+    static void rebindRequested(Context ctx) {
+        SharedPreferences p = prefs(ctx);
+        p.edit().putInt("rebinds", p.getInt("rebinds", 0) + 1)
+                .putLong("rebind_at", System.currentTimeMillis()).apply();
     }
 
     /** A notification from a followed app, with what was done with it. */
@@ -70,16 +85,32 @@ final class Diagnostics {
     static String report(Context ctx) {
         SharedPreferences p = prefs(ctx);
         StringBuilder sb = new StringBuilder();
-        sb.append("Listener connected: ").append(time(ctx, p.getLong("connected_at", 0)));
+        sb.append("Listener running now: ").append(WhatsAppListener.isRunning() ? "yes" : "NO");
+        sb.append("\nListener connected: ").append(time(ctx, p.getLong("connected_at", 0)));
         long disc = p.getLong("disconnected_at", 0);
         if (disc > p.getLong("connected_at", 0)) sb.append("  (stopped ").append(time(ctx, disc)).append(')');
         sb.append("\nNotifications seen (all apps): ").append(p.getInt("any_count", 0))
                 .append(", last ").append(time(ctx, p.getLong("any_at", 0)));
         for (Source src : Source.values()) {
             int n = p.getInt(src.id + "_count", 0);
-            if (src == Source.WHATSAPP) n += p.getInt("wa_count", 0); // counted before version 1.2
             sb.append("\n").append(ctx.getString(src.label)).append(" notifications seen: ").append(n)
                     .append(", last ").append(time(ctx, p.getLong(src.id + "_at", 0)));
+        }
+        int rebinds = p.getInt("rebinds", 0);
+        if (rebinds > 0) sb.append("\nRestarted listener: ").append(rebinds).append("x, last ")
+                .append(time(ctx, p.getLong("rebind_at", 0)));
+        try {
+            org.json.JSONObject o = new org.json.JSONObject(p.getString("apps", "{}"));
+            java.util.List<String> pkgs = new java.util.ArrayList<>();
+            java.util.Iterator<String> it = o.keys();
+            while (it.hasNext()) pkgs.add(it.next());
+            pkgs.sort((a, b) -> o.optInt(b) - o.optInt(a));
+            sb.append("\nApps seen:");
+            for (int i = 0; i < pkgs.size() && i < 25; i++) {
+                sb.append("\n  ").append(pkgs.get(i)).append(" ×").append(o.optInt(pkgs.get(i)));
+            }
+        } catch (org.json.JSONException ignored) {
+            // no list
         }
         String outcome = p.getString("wa_outcome", null);
         if (outcome != null) sb.append("\nLast result: ").append(outcome);

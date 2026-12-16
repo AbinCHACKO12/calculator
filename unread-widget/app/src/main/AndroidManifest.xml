@@ -1,11 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Needed on Android 11+ to find WhatsApp's launch intent when a message is tapped. -->
+    <!-- Needed on Android 11+ to open these apps when a message is tapped. -->
     <queries>
         <package android:name="com.whatsapp" />
         <package android:name="com.whatsapp.w4b" />
+        <package android:name="com.microsoft.teams" />
+        <package android:name="com.microsoft.office.outlook" />
+        <package android:name="com.microsoft.outlooklite" />
     </queries>
+
+    <!-- Keep-alive check survives a phone restart. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Lets the setup screen ask to lift battery limits (sideloaded app, not Play Store). -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
 
     <!-- No INTERNET permission: messages never leave the phone. -->
     <application
@@ -33,6 +41,11 @@
                 <action android:name="android.service.notification.NotificationListenerService" />
             </intent-filter>
         </service>
+
+        <service
+            android:name=".KeepAlive"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
 
         <service
             android:name=".UnreadListService"

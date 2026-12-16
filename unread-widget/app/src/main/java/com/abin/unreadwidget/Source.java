@@ -34,7 +34,7 @@ enum Source {
      */
     static Source forPackage(String pkg) {
         if (pkg == null) return null;
-        for (Source s : values()) for (String p : s.packages) if (p.equals(pkg)) return s;
+        for (Source s : values()) for (String p : s.packages) if (pkg.startsWith(p)) return s;
         if (pkg.startsWith("com.whatsapp")) return WHATSAPP;
         if (pkg.startsWith("com.microsoft.")) {
             if (pkg.contains("teams")) return TEAMS;

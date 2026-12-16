@@ -33,7 +33,7 @@
     <string name="grant">Allow notification access</string>
     <string name="grant_again">Notification access settings</string>
     <string name="app_info">Open App info</string>
-    <string name="step2">2. Add the widget</string>
+    <string name="step2">3. Add the widget</string>
     <string name="step2_body">Tap below, or long-press your home screen → Widgets → Unread Glance. Tap a tab (Teams, Outlook, WhatsApp) to switch; tap the open tab to jump into that app. Stretch it taller or shorter as you like; the list scrolls.</string>
     <string name="add_widget">Add widget to home screen</string>
     <string name="step3">Good to know</string>
@@ -51,4 +51,11 @@
     <string name="copied">Report copied</string>
     <string name="scan_done">%d unread item(s) now in the widget</string>
     <string name="scan_not_running">The notification listener isn\'t running. Turn notification access off and on again for Unread Glance.</string>
+    <string name="step_keep">2. Keep it running</string>
+    <string name="step_keep_body">Xiaomi, Redmi, POCO, Oppo and Vivo phones stop background apps to save battery, and then the widget misses new messages. Turn on both settings below. On Xiaomi, also open Recents, long-press Unread Glance and tap the lock.</string>
+    <string name="battery">Battery: no restrictions</string>
+    <string name="battery_on">● Battery limits are off</string>
+    <string name="battery_off">● Battery saver can stop the app</string>
+    <string name="autostart">Allow Autostart</string>
+    <string name="autostart_hint">Find Unread Glance in the list and turn Autostart on</string>
 </resources>

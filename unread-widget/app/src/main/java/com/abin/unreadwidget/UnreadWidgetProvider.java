@@ -25,6 +25,8 @@ public class UnreadWidgetProvider extends AppWidgetProvider {
 
     @Override
     public void onUpdate(Context ctx, AppWidgetManager mgr, int[] ids) {
+        KeepAlive.schedule(ctx);
+        KeepAlive.ensureListening(ctx);
         updateAll(ctx, mgr, ids);
     }
 
@@ -35,6 +37,7 @@ public class UnreadWidgetProvider extends AppWidgetProvider {
             Source src = Source.forId(intent.getStringExtra(EXTRA_SOURCE));
             if (id != AppWidgetManager.INVALID_APPWIDGET_ID && src != null) {
                 prefs(ctx).edit().putString(String.valueOf(id), src.id).apply();
+                KeepAlive.ensureListening(ctx); // also picks up anything missed while stopped
                 updateAll(ctx, AppWidgetManager.getInstance(ctx), new int[] {id});
             }
             return;

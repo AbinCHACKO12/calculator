@@ -40,6 +40,10 @@ public class WhatsAppListener extends NotificationListenerService {
     private static final Pattern COUNT_SUFFIX = Pattern.compile("\\s*\\(\\d+\\s+[^)]+\\)$");
 
     /** Re-reads every notification in the shade. Returns false if the listener isn't running. */
+    static boolean isRunning() {
+        return instance != null;
+    }
+
     static boolean rescanNow() {
         WhatsAppListener l = instance;
         if (l == null) return false;
@@ -51,6 +55,7 @@ public class WhatsAppListener extends NotificationListenerService {
     public void onListenerConnected() {
         instance = this;
         Diagnostics.listenerConnected(this);
+        KeepAlive.schedule(this);
         scanActive();
     }
 
@@ -72,7 +77,7 @@ public class WhatsAppListener extends NotificationListenerService {
     @Override
     public void onNotificationPosted(StatusBarNotification sbn) {
         try {
-            Diagnostics.sawAny(this);
+            Diagnostics.sawAny(this, sbn.getPackageName());
             Diagnostics.sawPackage(this, sbn.getPackageName());
             Source src = Source.forPackage(sbn.getPackageName());
             if (src != null) {

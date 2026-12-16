@@ -68,6 +68,37 @@
                 android:text="@string/app_info" />
         </LinearLayout>
 
+        <!-- Keep running (battery / autostart) -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/list_bg"
+            android:orientation="vertical"
+            android:padding="18dp">
+
+            <TextView style="@style/StepTitle" android:text="@string/step_keep" />
+            <TextView style="@style/StepBody" android:text="@string/step_keep_body" />
+
+            <TextView
+                android:id="@+id/battery_status"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:fontFamily="sans-serif-medium"
+                android:textSize="14sp" />
+
+            <Button
+                android:id="@+id/battery"
+                style="@style/PrimaryButton"
+                android:text="@string/battery" />
+
+            <Button
+                android:id="@+id/autostart"
+                style="@style/SecondaryButton"
+                android:text="@string/autostart" />
+        </LinearLayout>
+
         <!-- Step 2 -->
         <LinearLayout
             android:layout_width="match_parent"
