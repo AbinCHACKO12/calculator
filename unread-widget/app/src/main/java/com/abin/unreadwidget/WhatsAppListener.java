@@ -9,20 +9,35 @@ import android.service.notification.NotificationListenerService;
 import android.service.notification.StatusBarNotification;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.regex.Pattern;
 
 /**
- * Reads WhatsApp's own notifications (WhatsApp has no public API for personal chats,
- * so this is the only way an app can see incoming messages).
+ * Reads the notifications of WhatsApp, Microsoft Teams and Outlook. None of them lets
+ * other apps read messages directly, so their notifications are the only source.
+ *
+ * <p>The class keeps its original name: Android ties the notification access the user
+ * granted to this name, and renaming it would silently switch that access off.
  */
 public class WhatsAppListener extends NotificationListenerService {
 
     /** The running listener, so the setup screen can ask it to scan again. */
     private static volatile WhatsAppListener instance;
 
-    static boolean isWhatsApp(String pkg) {
-        return pkg != null && pkg.startsWith("com.whatsapp");
-    }
+    /** Notifications that are never messages or emails. */
+    private static final Set<String> IGNORED_CATEGORIES = new HashSet<>(Arrays.asList(
+            Notification.CATEGORY_CALL, Notification.CATEGORY_PROGRESS,
+            Notification.CATEGORY_SERVICE, Notification.CATEGORY_STATUS,
+            Notification.CATEGORY_SYSTEM, Notification.CATEGORY_ALARM,
+            Notification.CATEGORY_TRANSPORT, Notification.CATEGORY_NAVIGATION,
+            Notification.CATEGORY_REMINDER, Notification.CATEGORY_EVENT,
+            Notification.CATEGORY_ERROR));
+
+    /** WhatsApp adds " (2 messages)" to chat names; names like "Class (2020)" are kept. */
+    private static final Pattern COUNT_SUFFIX = Pattern.compile("\\s*\\(\\d+\\s+[^)]+\\)$");
 
     /** Re-reads every notification in the shade. Returns false if the listener isn't running. */
     static boolean rescanNow() {
@@ -58,8 +73,8 @@ public class WhatsAppListener extends NotificationListenerService {
     public void onNotificationPosted(StatusBarNotification sbn) {
         try {
             Diagnostics.sawAny(this);
-            if (!isWhatsApp(sbn.getPackageName())) return;
-            handleWhatsApp(sbn);
+            Source src = Source.forPackage(sbn.getPackageName());
+            if (src != null) handle(src, sbn);
         } catch (Throwable t) {
             // Never let one odd notification kill the listener.
             Diagnostics.error(this, t);
@@ -67,7 +82,7 @@ public class WhatsAppListener extends NotificationListenerService {
     }
 
     @SuppressWarnings("deprecation")
-    private void handleWhatsApp(StatusBarNotification sbn) {
+    private void handle(Source src, StatusBarNotification sbn) {
         Notification n = sbn.getNotification();
         Bundle extras = n.extras;
         boolean summary = (n.flags & Notification.FLAG_GROUP_SUMMARY) != 0;
@@ -75,18 +90,23 @@ public class WhatsAppListener extends NotificationListenerService {
                 + " summary=" + summary + " ongoing=" + ((n.flags & Notification.FLAG_ONGOING_EVENT) != 0)
                 + "\nkeys=" + (extras == null ? "none" : extras.keySet());
 
-        if (extras == null) { Diagnostics.sawWhatsApp(this, "skipped: no content", details); return; }
+        if (extras == null) { Diagnostics.sawApp(this, src, "skipped: no content", details); return; }
         if ((n.flags & Notification.FLAG_ONGOING_EVENT) != 0) {
-            Diagnostics.sawWhatsApp(this, "skipped: ongoing (call, backup or web session)", details);
+            Diagnostics.sawApp(this, src, "skipped: ongoing (call, sync or upload)", details);
+            return;
+        }
+        if (n.category != null && IGNORED_CATEGORIES.contains(n.category)) {
+            Diagnostics.sawApp(this, src, "skipped: not a message (" + n.category + ")", details);
             return;
         }
 
         String chatKey = sbn.getKey();
         String title = str(extras.getCharSequence(Notification.EXTRA_CONVERSATION_TITLE));
         if (title.isEmpty()) title = str(extras.getCharSequence(Notification.EXTRA_TITLE));
-        if (title.isEmpty()) title = "WhatsApp";
+        title = COUNT_SUFFIX.matcher(title).replaceFirst("");
+        if (title.isEmpty()) title = getString(src.label);
 
-        // 1. Chat notifications carry the chat's recent messages (MessagingStyle).
+        // 1. Chat notifications (WhatsApp, Teams) carry the chat's recent messages.
         List<MessageStore.Message> msgs = new ArrayList<>();
         Parcelable[] history = extras.getParcelableArray(Notification.EXTRA_MESSAGES);
         if (history != null) {
@@ -99,44 +119,47 @@ public class WhatsAppListener extends NotificationListenerService {
                 if (sender == null) sender = title;
                 long time = b.getLong("time", 0);
                 if (time == 0) time = sbn.getPostTime();
-                msgs.add(new MessageStore.Message(chatKey, title, sender, text, time));
+                msgs.add(new MessageStore.Message(src, chatKey, title, sender, text, time));
             }
         }
         if (!msgs.isEmpty()) {
             MessageStore.replaceChat(this, chatKey, msgs);
-            Diagnostics.sawWhatsApp(this, "saved " + msgs.size() + " message(s) from \"" + title + "\"", details);
+            Diagnostics.sawApp(this, src, "saved " + msgs.size() + " message(s) from \"" + title + "\"", details);
             return;
         }
 
-        // 2. A summary ("12 messages from 4 chats") repeats what the chat notifications hold.
-        if (summary) { Diagnostics.sawWhatsApp(this, "skipped: summary", details); return; }
+        // 2. A summary ("12 messages from 4 chats", "5 new emails") repeats the others.
+        if (summary) { Diagnostics.sawApp(this, src, "skipped: summary", details); return; }
 
-        // 3. Older style: plain title + text, or inbox-style lines.
+        // 3. One notification per email (Outlook) or an older plain style:
+        //    title = sender, text = subject, big text = subject and preview.
         CharSequence[] lines = extras.getCharSequenceArray(Notification.EXTRA_TEXT_LINES);
         String text = str(extras.getCharSequence(Notification.EXTRA_BIG_TEXT));
         if (text.isEmpty()) text = str(extras.getCharSequence(Notification.EXTRA_TEXT));
         if (lines != null && lines.length > 0) {
             for (CharSequence line : lines) {
                 String l = str(line);
-                if (!l.isEmpty()) MessageStore.add(this,
-                        new MessageStore.Message(chatKey, title, title, l, sbn.getPostTime()));
+                if (!l.isEmpty()) msgs.add(new MessageStore.Message(src, chatKey, title, title, l, sbn.getPostTime()));
             }
-            Diagnostics.sawWhatsApp(this, "saved " + lines.length + " line(s) from \"" + title + "\"", details);
         } else if (!text.isEmpty()) {
-            MessageStore.add(this, new MessageStore.Message(chatKey, title, title, text, sbn.getPostTime()));
-            Diagnostics.sawWhatsApp(this, "saved 1 message from \"" + title + "\"", details);
-        } else {
-            Diagnostics.sawWhatsApp(this, "skipped: no message text", details);
+            msgs.add(new MessageStore.Message(src, chatKey, title, title, text, sbn.getPostTime()));
         }
+        if (msgs.isEmpty()) {
+            Diagnostics.sawApp(this, src, "skipped: no message text", details);
+            return;
+        }
+        // The notification shows its current state, so it replaces what was stored for it.
+        MessageStore.replaceChat(this, chatKey, msgs);
+        Diagnostics.sawApp(this, src, "saved " + msgs.size() + " item(s) from \"" + title + "\"", details);
     }
 
     @Override
     public void onNotificationRemoved(StatusBarNotification sbn, RankingMap rankingMap, int reason) {
         try {
-            if (!isWhatsApp(sbn.getPackageName())) return;
-            // WhatsApp clears the notification when the chat is read (here or on another device),
-            // and a tap opens the chat. A plain swipe-away keeps the messages in the widget,
-            // because they are still unread.
+            if (Source.forPackage(sbn.getPackageName()) == null) return;
+            // The app clears its notification when the message is read (here or on another
+            // device), and a tap opens it. A plain swipe-away keeps it in the widget,
+            // because it's still unread.
             if (reason == REASON_APP_CANCEL || reason == REASON_APP_CANCEL_ALL || reason == REASON_CLICK) {
                 MessageStore.removeChat(this, sbn.getKey());
             }

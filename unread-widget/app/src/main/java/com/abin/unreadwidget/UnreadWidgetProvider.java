@@ -3,79 +3,148 @@ package com.abin.unreadwidget;
 import android.app.PendingIntent;
 import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProvider;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.net.Uri;
 import android.view.View;
 import android.widget.RemoteViews;
 
 import java.util.List;
 
-/** The home-screen widget: a header with the unread count above a scrollable list. */
+/**
+ * The home-screen widget: tabs for Teams, Outlook and WhatsApp above a scrollable list.
+ * Android widgets can't take sideways swipes, so a tap on a tab switches app.
+ */
 public class UnreadWidgetProvider extends AppWidgetProvider {
+
+    private static final String ACTION_SELECT = "com.abin.unreadwidget.SELECT_TAB";
+    private static final String EXTRA_SOURCE = "source";
+    private static final String PREFS = "widget_tabs";
 
     @Override
     public void onUpdate(Context ctx, AppWidgetManager mgr, int[] ids) {
         updateAll(ctx, mgr, ids);
     }
 
+    @Override
+    public void onReceive(Context ctx, Intent intent) {
+        if (ACTION_SELECT.equals(intent.getAction())) {
+            int id = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID);
+            Source src = Source.forId(intent.getStringExtra(EXTRA_SOURCE));
+            if (id != AppWidgetManager.INVALID_APPWIDGET_ID && src != null) {
+                prefs(ctx).edit().putString(String.valueOf(id), src.id).apply();
+                updateAll(ctx, AppWidgetManager.getInstance(ctx), new int[] {id});
+            }
+            return;
+        }
+        super.onReceive(ctx, intent);
+    }
+
+    @Override
+    public void onDeleted(Context ctx, int[] ids) {
+        SharedPreferences.Editor e = prefs(ctx).edit();
+        for (int id : ids) e.remove(String.valueOf(id));
+        e.apply();
+    }
+
+    /** The tab a widget shows. New widgets open on the first work app with something unread. */
+    static Source selected(Context ctx, int widgetId, List<MessageStore.Message> all) {
+        Source s = Source.forId(prefs(ctx).getString(String.valueOf(widgetId), ""));
+        if (s != null) return s;
+        s = Source.values()[0];
+        for (Source c : Source.values()) {
+            if (!MessageStore.only(all, c).isEmpty()) { s = c; break; }
+        }
+        prefs(ctx).edit().putString(String.valueOf(widgetId), s.id).apply(); // don't jump around later
+        return s;
+    }
+
     static void updateAll(Context ctx, AppWidgetManager mgr, int[] ids) {
-        List<MessageStore.Message> msgs = MessageStore.load(ctx);
-        int count = msgs.size();
-        int chats = MessageStore.chatCount(msgs);
+        List<MessageStore.Message> all = MessageStore.load(ctx);
         boolean access = MainActivity.hasNotificationAccess(ctx);
 
         for (int id : ids) {
+            Source sel = selected(ctx, id, all);
+            List<MessageStore.Message> msgs = MessageStore.only(all, sel);
             RemoteViews rv = new RemoteViews(ctx.getPackageName(), R.layout.widget_unread);
 
-            // Header
-            rv.setTextViewText(R.id.badge, count > 99 ? "99+" : String.valueOf(count));
-            rv.setViewVisibility(R.id.badge, count > 0 ? View.VISIBLE : View.GONE);
-            String sub;
-            if (!access) sub = ctx.getString(R.string.widget_needs_access);
-            else if (count == 0) sub = ctx.getString(R.string.widget_all_caught_up);
-            else sub = ctx.getResources().getQuantityString(R.plurals.widget_summary_chats, chats, chats);
-            rv.setTextViewText(R.id.subtitle, sub);
+            // Tabs
+            for (Source s : Source.values()) {
+                int[] v = tabViews(s);
+                int count = MessageStore.only(all, s).size();
+                boolean on = s == sel;
+                rv.setInt(v[0], "setBackgroundResource", on ? s.selectedBg : R.drawable.tab_unselected);
+                rv.setTextColor(v[1], on ? 0xFFFFFFFF : ctx.getColor(R.color.text_secondary));
+                rv.setTextViewText(v[2], count > 99 ? "99+" : String.valueOf(count));
+                rv.setViewVisibility(v[2], count > 0 ? View.VISIBLE : View.GONE);
+                rv.setInt(v[2], "setBackgroundResource", on ? R.drawable.count_bg_selected : R.drawable.count_bg);
+                // Tapping the open tab opens the app; tapping another switches to it.
+                PendingIntent click = on
+                        ? PendingIntent.getActivity(ctx, id * 10 + s.ordinal(), s.launchIntent(ctx),
+                                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE)
+                        : PendingIntent.getBroadcast(ctx, id * 10 + s.ordinal(), selectIntent(ctx, id, s),
+                                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+                rv.setOnClickPendingIntent(v[0], click);
+            }
 
-            // Header tap opens WhatsApp; the settings icon opens this app.
-            rv.setOnClickPendingIntent(R.id.header, openWhatsApp(ctx, 0));
+            // Line under the tabs
+            String sub;
+            if (!access) {
+                sub = ctx.getString(R.string.widget_needs_access);
+            } else if (msgs.isEmpty()) {
+                sub = ctx.getString(R.string.widget_all_caught_up);
+            } else {
+                int chats = MessageStore.chatCount(msgs);
+                int plural = sel == Source.OUTLOOK ? R.plurals.summary_emails : R.plurals.summary_chats;
+                sub = ctx.getResources().getQuantityString(plural, msgs.size(), msgs.size(), chats);
+            }
+            rv.setTextViewText(R.id.subtitle, sub);
             rv.setOnClickPendingIntent(R.id.settings,
                     PendingIntent.getActivity(ctx, 1, new Intent(ctx, MainActivity.class),
                             PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
 
-            // Scrollable list, fed by UnreadListService.
+            // Scrollable list, fed by UnreadListService for this widget's tab.
             Intent svc = new Intent(ctx, UnreadListService.class);
             svc.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id);
             svc.setData(Uri.parse(svc.toUri(Intent.URI_INTENT_SCHEME)));
             rv.setRemoteAdapter(R.id.list, svc);
             rv.setEmptyView(R.id.list, R.id.empty);
             rv.setTextViewText(R.id.empty, access
-                    ? ctx.getString(R.string.widget_empty)
+                    ? ctx.getString(sel.emptyText)
                     : ctx.getString(R.string.widget_empty_no_access));
-            rv.setOnClickPendingIntent(R.id.empty, access ? openWhatsApp(ctx, 2)
-                    : PendingIntent.getActivity(ctx, 3, new Intent(ctx, MainActivity.class),
-                            PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
+            rv.setOnClickPendingIntent(R.id.empty, PendingIntent.getActivity(ctx, id * 10 + 7,
+                    access ? sel.launchIntent(ctx) : new Intent(ctx, MainActivity.class),
+                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
 
-            // Tapping a message opens WhatsApp. Must be mutable so rows can fill in extras.
-            Intent template = whatsAppIntent(ctx);
-            rv.setPendingIntentTemplate(R.id.list, PendingIntent.getActivity(ctx, 4, template,
-                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_MUTABLE));
+            // Tapping a message opens its app. Mutable so rows can fill in extras.
+            rv.setPendingIntentTemplate(R.id.list, PendingIntent.getActivity(ctx, id * 10 + 8,
+                    sel.launchIntent(ctx), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_MUTABLE));
 
             mgr.updateAppWidget(id, rv);
         }
         mgr.notifyAppWidgetViewDataChanged(ids, R.id.list);
     }
 
-    private static PendingIntent openWhatsApp(Context ctx, int requestCode) {
-        return PendingIntent.getActivity(ctx, requestCode, whatsAppIntent(ctx),
-                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    private static int[] tabViews(Source s) {
+        switch (s) {
+            case TEAMS: return new int[] {R.id.tab_teams, R.id.tab_teams_label, R.id.tab_teams_count};
+            case OUTLOOK: return new int[] {R.id.tab_outlook, R.id.tab_outlook_label, R.id.tab_outlook_count};
+            default: return new int[] {R.id.tab_whatsapp, R.id.tab_whatsapp_label, R.id.tab_whatsapp_count};
+        }
     }
 
-    static Intent whatsAppIntent(Context ctx) {
-        Intent i = ctx.getPackageManager().getLaunchIntentForPackage("com.whatsapp");
-        if (i == null) i = ctx.getPackageManager().getLaunchIntentForPackage("com.whatsapp.w4b");
-        if (i == null) i = new Intent(ctx, MainActivity.class);
-        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+    private static Intent selectIntent(Context ctx, int widgetId, Source s) {
+        Intent i = new Intent(ctx, UnreadWidgetProvider.class);
+        i.setAction(ACTION_SELECT);
+        i.setComponent(new ComponentName(ctx, UnreadWidgetProvider.class));
+        i.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId);
+        i.putExtra(EXTRA_SOURCE, s.id);
         return i;
+    }
+
+    private static SharedPreferences prefs(Context ctx) {
+        return ctx.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
 }

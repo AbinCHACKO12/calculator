@@ -1,8 +1,13 @@
-# Unread Glance: a WhatsApp unread-messages widget for Android
+# Unread Glance: unread Teams, Outlook and WhatsApp in one Android widget
 
-A home-screen widget that lists your unread WhatsApp messages. It shows 3–4 messages at the
-default size, and the list scrolls, so 10 or more messages fit. It follows the phone's light and
-dark mode.
+A home-screen widget with three tabs: **Teams**, **Outlook** and **WhatsApp**. Each tab shows its
+unread count. Tap a tab to switch to it, and tap the open tab to jump into that app. The list
+shows 3–4 items at the default size and scrolls, so 10 or more fit. A new widget opens on the
+first work app that has something unread, and after that it stays on whichever tab you picked
+last. It follows the phone's light and dark mode.
+
+Android widgets can't respond to sideways swipes (the home screen uses that gesture to change
+pages), so the widget uses tabs instead.
 
 - Shows the contact or group name, the sender (in groups), the message and the time, with a
   coloured initial avatar.
@@ -14,14 +19,15 @@ dark mode.
 
 ## How it works
 
-WhatsApp has no public API for personal chats, so the app reads the message notifications
-WhatsApp posts. It uses Android's notification-listener feature, the same one smartwatch apps
+WhatsApp, Teams and Outlook don't let other apps read your chats or email, so this app reads
+the message notifications they post. It uses Android's notification-listener feature, the same one smartwatch apps
 use. As a result:
 
 - Android only. iPhone doesn't let apps read other apps' notifications.
 - Messages appear from the moment you grant access. Older ones don't.
-- WhatsApp message notifications must be on, with previews showing. Muted chats don't post
-  notifications, so they don't appear.
+- Notifications must be on in each app, with previews showing. Muted chats and channels don't
+  post notifications, so they don't appear. Outlook calendar reminders are left out; only emails
+  are shown.
 
 ## Install (sideload)
 
@@ -55,8 +61,9 @@ different signature, so you have to uninstall the old app before installing it.
 
 | File | Role |
 |------|------|
-| `WhatsAppListener.java` | Notification listener: parses WhatsApp's per-chat message history and removes a chat once it's read |
-| `MessageStore.java` | Stores up to 60 unread messages (newest first) in private app storage and refreshes the widget |
-| `UnreadWidgetProvider.java` | Draws the widget header and connects the scrollable list |
+| `Source.java` | The three apps: package names, tab colours, labels |
+| `WhatsAppListener.java` | Notification listener for all three apps (kept under its original name so the access you granted stays on) |
+| `MessageStore.java` | Stores up to 60 unread items per app (newest first) in private app storage and refreshes the widget |
+| `UnreadWidgetProvider.java` | Draws the tabs, switches between them and connects the scrollable list |
 | `UnreadListService.java` | Builds each message row (avatar, name, time, preview) |
 | `MainActivity.java` | Setup screen: notification access, add widget, clear list |

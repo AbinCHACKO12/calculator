@@ -18,20 +18,22 @@ import java.util.Set;
 /** Keeps the unread messages on the phone (SharedPreferences), newest first. */
 public final class MessageStore {
 
-    /** Upper bound so the list never grows without limit. */
-    static final int MAX_MESSAGES = 60;
+    /** Upper bound per app, so a busy WhatsApp day can't push out work messages. */
+    static final int MAX_PER_APP = 60;
 
     private static final String PREFS = "unread_store";
     private static final String KEY = "messages";
 
     public static final class Message {
-        public final String chatKey;   // one WhatsApp notification = one chat
-        public final String chatTitle; // contact or group name
+        public final Source source;    // which app it came from
+        public final String chatKey;   // one notification = one chat or one email
+        public final String chatTitle; // contact, group, chat or email sender
         public final String sender;    // who wrote it (differs from chatTitle in groups)
         public final String text;
         public final long time;
 
-        public Message(String chatKey, String chatTitle, String sender, String text, long time) {
+        public Message(Source source, String chatKey, String chatTitle, String sender, String text, long time) {
+            this.source = source;
             this.chatKey = chatKey;
             this.chatTitle = chatTitle;
             this.sender = sender;
@@ -44,17 +46,18 @@ public final class MessageStore {
         }
 
         String id() {
-            return sender + '|' + text + '|' + time;
+            return source.id + '|' + sender + '|' + text + '|' + time;
         }
 
         JSONObject toJson() throws JSONException {
             return new JSONObject()
-                    .put("k", chatKey).put("c", chatTitle).put("s", sender)
+                    .put("a", source.id).put("k", chatKey).put("c", chatTitle).put("s", sender)
                     .put("t", text).put("w", time);
         }
 
         static Message fromJson(JSONObject o) {
-            return new Message(o.optString("k"), o.optString("c"), o.optString("s"),
+            Source src = Source.forId(o.optString("a", "whatsapp"));
+            return new Message(src == null ? Source.WHATSAPP : src, o.optString("k"), o.optString("c"), o.optString("s"),
                     o.optString("t"), o.optLong("w"));
         }
     }
@@ -103,6 +106,12 @@ public final class MessageStore {
         save(ctx, new ArrayList<>());
     }
 
+    public static List<Message> only(List<Message> msgs, Source source) {
+        List<Message> out = new ArrayList<>();
+        for (Message m : msgs) if (m.source == source) out.add(m);
+        return out;
+    }
+
     public static int chatCount(List<Message> msgs) {
         Set<String> chats = new HashSet<>();
         for (Message m : msgs) chats.add(m.chatKey);
@@ -111,7 +120,14 @@ public final class MessageStore {
 
     private static void save(Context ctx, List<Message> msgs) {
         Collections.sort(msgs, (a, b) -> Long.compare(b.time, a.time)); // newest first
-        while (msgs.size() > MAX_MESSAGES) msgs.remove(msgs.size() - 1);
+        java.util.Map<Source, Integer> perApp = new java.util.EnumMap<>(Source.class);
+        java.util.Iterator<Message> it = msgs.iterator();
+        while (it.hasNext()) {
+            Message m = it.next();
+            int n = perApp.getOrDefault(m.source, 0) + 1;
+            perApp.put(m.source, n);
+            if (n > MAX_PER_APP) it.remove();
+        }
         JSONArray arr = new JSONArray();
         try {
             for (Message m : msgs) arr.put(m.toJson());

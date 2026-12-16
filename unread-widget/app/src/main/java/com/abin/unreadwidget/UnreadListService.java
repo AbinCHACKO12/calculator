@@ -1,5 +1,6 @@
 package com.abin.unreadwidget;
 
+import android.appwidget.AppWidgetManager;
 import android.content.Context;
 import android.content.Intent;
 import android.text.format.DateFormat;
@@ -16,7 +17,8 @@ public class UnreadListService extends RemoteViewsService {
 
     @Override
     public RemoteViewsFactory onGetViewFactory(Intent intent) {
-        return new Factory(getApplicationContext());
+        int widgetId = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID);
+        return new Factory(getApplicationContext(), widgetId);
     }
 
     /** Soft avatar colours; each contact always gets the same one. */
@@ -27,17 +29,23 @@ public class UnreadListService extends RemoteViewsService {
 
     static final class Factory implements RemoteViewsFactory {
         private final Context ctx;
+        private final int widgetId;
         private List<MessageStore.Message> items = new ArrayList<>();
 
-        Factory(Context ctx) { this.ctx = ctx; }
+        Factory(Context ctx, int widgetId) { this.ctx = ctx; this.widgetId = widgetId; }
 
         @Override public void onCreate() {}
-        @Override public void onDataSetChanged() { items = MessageStore.load(ctx); }
+        @Override public void onDataSetChanged() {
+            List<MessageStore.Message> all = MessageStore.load(ctx);
+            items = MessageStore.only(all, UnreadWidgetProvider.selected(ctx, widgetId, all));
+        }
         @Override public void onDestroy() { items.clear(); }
         @Override public int getCount() { return items.size(); }
         @Override public RemoteViews getLoadingView() { return null; }
         @Override public int getViewTypeCount() { return 1; }
-        @Override public long getItemId(int position) { return items.get(position).id().hashCode(); }
+        @Override public long getItemId(int position) {
+            return position < items.size() ? items.get(position).id().hashCode() : position;
+        }
         @Override public boolean hasStableIds() { return true; }
 
         @Override
@@ -48,6 +56,7 @@ public class UnreadListService extends RemoteViewsService {
 
             row.setTextViewText(R.id.name, m.chatTitle);
             row.setTextViewText(R.id.time, formatTime(m.time));
+            row.setTextColor(R.id.time, m.source.color);
             if (m.isGroup()) {
                 row.setTextViewText(R.id.message, m.sender + ": " + m.text);
             } else {

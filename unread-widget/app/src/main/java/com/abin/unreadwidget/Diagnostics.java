@@ -25,12 +25,12 @@ final class Diagnostics {
                 .putLong("any_at", System.currentTimeMillis()).apply();
     }
 
-    /** A WhatsApp notification, with what was done with it. */
-    static void sawWhatsApp(Context ctx, String outcome, String details) {
+    /** A notification from a followed app, with what was done with it. */
+    static void sawApp(Context ctx, Source src, String outcome, String details) {
         SharedPreferences p = prefs(ctx);
-        p.edit().putInt("wa_count", p.getInt("wa_count", 0) + 1)
-                .putLong("wa_at", System.currentTimeMillis())
-                .putString("wa_outcome", outcome)
+        p.edit().putInt(src.id + "_count", p.getInt(src.id + "_count", 0) + 1)
+                .putLong(src.id + "_at", System.currentTimeMillis())
+                .putString("wa_outcome", src.name() + ": " + outcome)
                 .putString("wa_details", details)
                 .apply();
     }
@@ -48,10 +48,14 @@ final class Diagnostics {
         if (disc > p.getLong("connected_at", 0)) sb.append("  (stopped ").append(time(ctx, disc)).append(')');
         sb.append("\nNotifications seen (all apps): ").append(p.getInt("any_count", 0))
                 .append(", last ").append(time(ctx, p.getLong("any_at", 0)));
-        sb.append("\nWhatsApp notifications seen: ").append(p.getInt("wa_count", 0))
-                .append(", last ").append(time(ctx, p.getLong("wa_at", 0)));
+        for (Source src : Source.values()) {
+            int n = p.getInt(src.id + "_count", 0);
+            if (src == Source.WHATSAPP) n += p.getInt("wa_count", 0); // counted before version 1.2
+            sb.append("\n").append(ctx.getString(src.label)).append(" notifications seen: ").append(n)
+                    .append(", last ").append(time(ctx, p.getLong(src.id + "_at", 0)));
+        }
         String outcome = p.getString("wa_outcome", null);
-        if (outcome != null) sb.append("\nLast WhatsApp result: ").append(outcome);
+        if (outcome != null) sb.append("\nLast result: ").append(outcome);
         String details = p.getString("wa_details", null);
         if (details != null) sb.append("\n").append(details);
         String err = p.getString("error", null);

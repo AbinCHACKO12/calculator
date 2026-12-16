@@ -1,24 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Unread Glance</string>
-    <string name="widget_name">Unread WhatsApp</string>
-    <string name="widget_description">Your unread WhatsApp messages. Scroll to see them all.</string>
-    <string name="widget_title">Unread</string>
+    <string name="widget_name">Unread: Teams, Outlook, WhatsApp</string>
+    <string name="widget_description">Unread Teams chats, Outlook emails and WhatsApp messages. Tap a tab to switch, scroll to see them all.</string>
     <string name="widget_all_caught_up">All caught up</string>
     <string name="widget_needs_access">Tap ⚙ to allow notification access</string>
-    <string name="widget_empty">No unread messages 🎉</string>
+    <string name="tab_teams">Teams</string>
+    <string name="tab_outlook">Outlook</string>
+    <string name="tab_whatsapp">WhatsApp</string>
+    <string name="empty_teams">No unread Teams messages 🎉</string>
+    <string name="empty_outlook">No unread emails 🎉</string>
+    <string name="empty_whatsapp">No unread WhatsApp messages 🎉</string>
+    <plurals name="summary_chats">
+        <item quantity="one">%1$d unread · from %2$d chat</item>
+        <item quantity="other">%1$d unread · from %2$d chats</item>
+    </plurals>
+    <plurals name="summary_emails">
+        <item quantity="one">%1$d unread email</item>
+        <item quantity="other">%1$d unread emails</item>
+    </plurals>
     <string name="widget_empty_no_access">Tap here to set up: allow notification access so the widget can see new WhatsApp messages.</string>
     <string name="open_settings">Open settings</string>
     <string name="yesterday">Yesterday</string>
-    <plurals name="widget_summary_chats">
-        <item quantity="one">from %d chat · scroll for more</item>
-        <item quantity="other">from %d chats · scroll for more</item>
-    </plurals>
 
     <string name="setup_title">Unread Glance</string>
-    <string name="setup_subtitle">A home-screen widget for your unread WhatsApp messages. Everything stays on this phone: the app has no internet permission.</string>
+    <string name="setup_subtitle">A home-screen widget for your unread Teams chats, Outlook emails and WhatsApp messages. Everything stays on this phone: the app has no internet permission.</string>
     <string name="step1">1. Allow notification access</string>
-    <string name="step1_body">The widget reads the messages WhatsApp shows in your notifications. WhatsApp has no other way for apps to see your chats.</string>
+    <string name="step1_body">The widget reads the messages Teams, Outlook and WhatsApp show in your notifications. These apps don\'t let other apps see your chats or email any other way.</string>
     <string name="step1_restricted">If the switch is greyed out (\"Restricted setting\"): open App info below, tap ⋮ at the top right, choose \"Allow restricted settings\", then try again.</string>
     <string name="status_on">● Notification access is on</string>
     <string name="status_off">● Notification access is off</string>
@@ -26,10 +34,10 @@
     <string name="grant_again">Notification access settings</string>
     <string name="app_info">Open App info</string>
     <string name="step2">2. Add the widget</string>
-    <string name="step2_body">Tap below, or long-press your home screen → Widgets → Unread Glance. Stretch it taller or shorter as you like; the list scrolls.</string>
+    <string name="step2_body">Tap below, or long-press your home screen → Widgets → Unread Glance. Tap a tab (Teams, Outlook, WhatsApp) to switch; tap the open tab to jump into that app. Stretch it taller or shorter as you like; the list scrolls.</string>
     <string name="add_widget">Add widget to home screen</string>
     <string name="step3">Good to know</string>
-    <string name="step3_body">• Messages show up as they arrive after setup, not older ones.\n• A message leaves the widget once you read it in WhatsApp.\n• Swiping away the notification keeps it in the widget.\n• Message notifications must be on in WhatsApp, with message previews enabled.</string>
+    <string name="step3_body">• Messages show up as they arrive after setup, not older ones.\n• A message leaves the widget once you read it in its app.\n• Swiping away the notification keeps it in the widget.\n• Notifications must be on in each app, with message previews shown. In Outlook, also check notifications are on for each account.\n• For Teams and Outlook, sign in to the apps on this phone first.</string>
     <string name="clear">Clear the list</string>
     <string name="cleared">List cleared</string>
     <plurals name="stored_count">
@@ -37,10 +45,10 @@
         <item quantity="other">%d unread messages in the widget</item>
     </plurals>
     <string name="diag_title">Diagnostics</string>
-    <string name="diag_body">If the widget stays empty, tap \"Scan notifications now\" while WhatsApp messages are in your notification bar, then copy this report and send it to whoever helps you.</string>
+    <string name="diag_body">If a tab stays empty, tap \"Scan notifications now\" while that app\'s messages are in your notification bar, then copy this report and send it to whoever helps you.</string>
     <string name="scan">Scan notifications now</string>
     <string name="copy">Copy report</string>
     <string name="copied">Report copied</string>
-    <string name="scan_done">Scanned %d WhatsApp message(s) into the widget</string>
+    <string name="scan_done">%d unread item(s) now in the widget</string>
     <string name="scan_not_running">The notification listener isn\'t running. Turn notification access off and on again for Unread Glance.</string>
 </resources>
