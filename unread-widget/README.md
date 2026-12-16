@@ -11,10 +11,9 @@ pages), so the widget uses tabs instead.
 
 - Shows the contact or group name, the sender (in groups), the message and the time, with a
   coloured initial avatar.
-- The header shows the unread count and how many chats they're from.
-- Tap a message or the header to open WhatsApp. Tap ⚙ to open the setup screen.
-- A message leaves the widget once you read the chat in WhatsApp, on this phone or on a linked
-  device. Swiping the notification away keeps it in the widget, because it's still unread.
+- Under the tabs: how many unread items, and from how many chats.
+- Tap a message to open its app. Tap ⚙ to open the setup screen.
+- An item leaves the widget once you read it in its app, on this phone or on another device. Swiping the notification away keeps it in the widget, because it's still unread.
 - Messages stay on the phone. The app doesn't have the internet permission.
 
 ## How it works
