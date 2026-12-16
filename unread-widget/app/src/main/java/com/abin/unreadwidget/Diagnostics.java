@@ -33,6 +33,33 @@ final class Diagnostics {
                 .putString("wa_outcome", src.name() + ": " + outcome)
                 .putString("wa_details", details)
                 .apply();
+        log(ctx, src.name() + ": " + outcome);
+    }
+
+    private static final int LOG_SIZE = 12;
+
+    /** Appends one line to a short rolling log, newest first. */
+    static void log(Context ctx, String line) {
+        SharedPreferences p = prefs(ctx);
+        String stamp = android.text.format.DateFormat.format("HH:mm:ss", System.currentTimeMillis()).toString();
+        String[] old = p.getString("log", "").split("\n");
+        StringBuilder sb = new StringBuilder(stamp).append(' ').append(line);
+        int kept = 1;
+        for (String o : old) {
+            if (o.isEmpty() || kept >= LOG_SIZE) continue;
+            sb.append('\n').append(o);
+            kept++;
+        }
+        p.edit().putString("log", sb.toString()).apply();
+    }
+
+    /** Remembers the IDs (not the content) of the last apps that posted notifications. */
+    static void sawPackage(Context ctx, String pkg) {
+        SharedPreferences p = prefs(ctx);
+        java.util.LinkedHashSet<String> set = new java.util.LinkedHashSet<>();
+        set.add(pkg);
+        for (String s : p.getString("pkgs", "").split(",")) if (!s.isEmpty() && set.size() < 15) set.add(s);
+        p.edit().putString("pkgs", android.text.TextUtils.join(",", set)).apply();
     }
 
     static void error(Context ctx, Throwable t) {
@@ -58,6 +85,9 @@ final class Diagnostics {
         if (outcome != null) sb.append("\nLast result: ").append(outcome);
         String details = p.getString("wa_details", null);
         if (details != null) sb.append("\n").append(details);
+        sb.append("\nRecent apps posting: ").append(p.getString("pkgs", "none"));
+        String log = p.getString("log", "");
+        if (!log.isEmpty()) sb.append("\n--- Recent work and WhatsApp notifications ---\n").append(log);
         String err = p.getString("error", null);
         if (err != null) sb.append("\nLast error (").append(time(ctx, p.getLong("error_at", 0)))
                 .append("): ").append(err);

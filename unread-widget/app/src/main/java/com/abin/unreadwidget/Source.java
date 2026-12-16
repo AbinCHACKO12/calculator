@@ -8,7 +8,7 @@ enum Source {
     TEAMS("teams", R.string.tab_teams, 0xFF6264A7, R.drawable.tab_selected_teams,
             R.string.empty_teams, "com.microsoft.teams"),
     OUTLOOK("outlook", R.string.tab_outlook, 0xFF0F6CBD, R.drawable.tab_selected_outlook,
-            R.string.empty_outlook, "com.microsoft.office.outlook"),
+            R.string.empty_outlook, "com.microsoft.office.outlook", "com.microsoft.outlooklite"),
     WHATSAPP("whatsapp", R.string.tab_whatsapp, 0xFF1DA851, R.drawable.tab_selected_whatsapp,
             R.string.empty_whatsapp, "com.whatsapp", "com.whatsapp.w4b");
 
@@ -28,9 +28,18 @@ enum Source {
         this.packages = packages;
     }
 
+    /**
+     * Matches the known app IDs and their variants (Outlook Lite, Teams previews, WhatsApp
+     * Business), since Microsoft ships its apps under more than one ID.
+     */
     static Source forPackage(String pkg) {
         if (pkg == null) return null;
         for (Source s : values()) for (String p : s.packages) if (p.equals(pkg)) return s;
+        if (pkg.startsWith("com.whatsapp")) return WHATSAPP;
+        if (pkg.startsWith("com.microsoft.")) {
+            if (pkg.contains("teams")) return TEAMS;
+            if (pkg.contains("outlook")) return OUTLOOK;
+        }
         return null;
     }
 

@@ -73,8 +73,13 @@ public class WhatsAppListener extends NotificationListenerService {
     public void onNotificationPosted(StatusBarNotification sbn) {
         try {
             Diagnostics.sawAny(this);
+            Diagnostics.sawPackage(this, sbn.getPackageName());
             Source src = Source.forPackage(sbn.getPackageName());
-            if (src != null) handle(src, sbn);
+            if (src != null) {
+                handle(src, sbn);
+            } else if (sbn.getPackageName().startsWith("com.microsoft.")) {
+                Diagnostics.log(this, "other Microsoft app, not followed: " + sbn.getPackageName());
+            }
         } catch (Throwable t) {
             // Never let one odd notification kill the listener.
             Diagnostics.error(this, t);
@@ -86,7 +91,7 @@ public class WhatsAppListener extends NotificationListenerService {
         Notification n = sbn.getNotification();
         Bundle extras = n.extras;
         boolean summary = (n.flags & Notification.FLAG_GROUP_SUMMARY) != 0;
-        String details = "pkg=" + sbn.getPackageName() + " category=" + n.category
+        String details = "pkg=" + sbn.getPackageName() + " user=" + sbn.getUser() + " category=" + n.category
                 + " summary=" + summary + " ongoing=" + ((n.flags & Notification.FLAG_ONGOING_EVENT) != 0)
                 + "\nkeys=" + (extras == null ? "none" : extras.keySet());
 
@@ -128,8 +133,13 @@ public class WhatsAppListener extends NotificationListenerService {
             return;
         }
 
-        // 2. A summary ("12 messages from 4 chats", "5 new emails") repeats the others.
-        if (summary) { Diagnostics.sawApp(this, src, "skipped: summary", details); return; }
+        // 2. A summary ("12 messages from 4 chats", "5 new emails") repeats the others,
+        //    but some apps post a single item as a summary with no others: keep that one.
+        if (summary && hasSiblings(sbn)) {
+            Diagnostics.sawApp(this, src, "skipped: summary", details);
+            return;
+        }
+        if (!summary) dropSummaryOf(sbn);
 
         // 3. One notification per email (Outlook) or an older plain style:
         //    title = sender, text = subject, big text = subject and preview.
@@ -151,6 +161,38 @@ public class WhatsAppListener extends NotificationListenerService {
         // The notification shows its current state, so it replaces what was stored for it.
         MessageStore.replaceChat(this, chatKey, msgs);
         Diagnostics.sawApp(this, src, "saved " + msgs.size() + " item(s) from \"" + title + "\"", details);
+    }
+
+    /** True if other notifications of the same app and group are showing. */
+    private boolean hasSiblings(StatusBarNotification sbn) {
+        StatusBarNotification[] active = activeOrEmpty();
+        for (StatusBarNotification o : active) {
+            if (o.getKey().equals(sbn.getKey())) continue;
+            if (!o.getPackageName().equals(sbn.getPackageName())) continue;
+            if (!o.getGroupKey().equals(sbn.getGroupKey())) continue;
+            if ((o.getNotification().flags & Notification.FLAG_GROUP_SUMMARY) == 0) return true;
+        }
+        return false;
+    }
+
+    /** Once real items arrive, remove anything that was kept from their group's summary. */
+    private void dropSummaryOf(StatusBarNotification sbn) {
+        for (StatusBarNotification o : activeOrEmpty()) {
+            if (!o.getPackageName().equals(sbn.getPackageName())) continue;
+            if (!o.getGroupKey().equals(sbn.getGroupKey())) continue;
+            if ((o.getNotification().flags & Notification.FLAG_GROUP_SUMMARY) != 0) {
+                MessageStore.removeChat(this, o.getKey());
+            }
+        }
+    }
+
+    private StatusBarNotification[] activeOrEmpty() {
+        try {
+            StatusBarNotification[] a = getActiveNotifications();
+            return a == null ? new StatusBarNotification[0] : a;
+        } catch (Throwable t) {
+            return new StatusBarNotification[0];
+        }
     }
 
     @Override
