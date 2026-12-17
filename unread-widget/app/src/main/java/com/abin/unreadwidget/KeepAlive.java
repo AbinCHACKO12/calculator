@@ -45,6 +45,7 @@ public class KeepAlive extends JobService {
         ensureListening(this);
         WorkHours.apply(this); // in case the work-hours alarm came late or was lost
         StayRunning.start(this);
+        Forwarder.flush(this); // retry anything queued while offline
         return false;
     }
 

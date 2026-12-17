@@ -139,6 +139,8 @@ public class WhatsAppListener extends NotificationListenerService {
             String link = DeepLinks.forNotification(src, sbn);
             for (MessageStore.Message m : msgs) m.withLink(link);
             MessageStore.replaceChat(this, chatKey, msgs);
+            String threadKey1 = threadKeyOf(src, sbn);
+            for (MessageStore.Message m : msgs) Forwarder.maybeForward(this, src, m.sender, m.text, threadKey1, m.time);
             Diagnostics.sawApp(this, src, "saved " + msgs.size() + " message(s) from \"" + title + "\""
                     + actionsNote(chatKey, link), details);
             return;
@@ -174,8 +176,20 @@ public class WhatsAppListener extends NotificationListenerService {
         String link = DeepLinks.forNotification(src, sbn);
         for (MessageStore.Message m : msgs) m.withLink(link);
         MessageStore.replaceChat(this, chatKey, msgs);
+        String threadKey3 = threadKeyOf(src, sbn);
+        for (MessageStore.Message m : msgs) Forwarder.maybeForward(this, src, m.sender, m.text, threadKey3, m.time);
         Diagnostics.sawApp(this, src, "saved " + msgs.size() + " item(s) from \"" + title + "\""
                 + actionsNote(chatKey, link), details);
+    }
+
+    /** A stable per-chat key for the forwarded row: Teams thread id, else none. */
+    @SuppressWarnings("deprecation")
+    private static String threadKeyOf(Source src, StatusBarNotification sbn) {
+        if (src != Source.TEAMS) return "";
+        Bundle x = sbn.getNotification().extras;
+        String t = x == null ? null : str(x.get("sourceThreadId"));
+        if (t == null || !t.startsWith("19:")) t = sbn.getNotification().getShortcutId();
+        return (t != null && t.startsWith("19:")) ? t : "";
     }
 
     /** " [open ✓, mark-read ✗, saved link ✓]": what a tap on this item will be able to do. */
@@ -276,5 +290,9 @@ public class WhatsAppListener extends NotificationListenerService {
 
     private static String str(CharSequence cs) {
         return cs == null ? "" : cs.toString().trim();
+    }
+
+    private static String str(Object o) {
+        return o == null ? null : o.toString();
     }
 }

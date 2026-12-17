@@ -10,6 +10,10 @@
         <package android:name="com.microsoft.outlooklite" />
     </queries>
 
+    <!-- Optional work-notification forwarding (off by default) posts to the user's Google Sheet. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
     <!-- Keep-alive check survives a phone restart. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- Silent background service that stops HyperOS from closing the app. -->

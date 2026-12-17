@@ -16,6 +16,7 @@ import android.provider.Settings;
 import android.service.notification.NotificationListenerService;
 import android.view.View;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.RadioGroup;
 import android.widget.Switch;
@@ -62,6 +63,8 @@ public class MainActivity extends Activity {
         stay.setChecked(StayRunning.enabled(this));
         stay.setOnCheckedChangeListener((b, on) -> StayRunning.setEnabled(this, on));
 
+        setupForwarding();
+
         findViewById(R.id.clear).setOnClickListener(v -> {
             MessageStore.clear(this);
             refresh();
@@ -84,6 +87,54 @@ public class MainActivity extends Activity {
             cm.setPrimaryClip(ClipData.newPlainText("Unread Glance report", reportText()));
             Toast.makeText(this, R.string.copied, Toast.LENGTH_SHORT).show();
         });
+    }
+
+    // ---- Forwarding ---------------------------------------------------------------
+
+    private void setupForwarding() {
+        EditText url = findViewById(R.id.fwd_url);
+        EditText token = findViewById(R.id.fwd_token);
+        Switch enabled = findViewById(R.id.fwd_enabled);
+        url.setText(Forwarder.url(this));
+        token.setText(Forwarder.token(this));
+        enabled.setChecked(Forwarder.enabled(this));
+
+        enabled.setOnCheckedChangeListener((b, on) -> saveForwarding());
+        findViewById(R.id.fwd_gen).setOnClickListener(v -> token.setText(Forwarder.newToken()));
+        findViewById(R.id.fwd_save).setOnClickListener(v -> {
+            saveForwarding();
+            Toast.makeText(this, R.string.fwd_saved, Toast.LENGTH_SHORT).show();
+        });
+        findViewById(R.id.fwd_test).setOnClickListener(v -> {
+            saveForwarding();
+            if (!Forwarder.configured(this)) {
+                Toast.makeText(this, R.string.fwd_need_url, Toast.LENGTH_LONG).show();
+                return;
+            }
+            Forwarder.sendTest(this);
+            Toast.makeText(this, R.string.fwd_test_sent, Toast.LENGTH_LONG).show();
+            findViewById(R.id.fwd_status).postDelayed(this::renderForwarding, 1500);
+        });
+        renderForwarding();
+    }
+
+    private void saveForwarding() {
+        String url = ((EditText) findViewById(R.id.fwd_url)).getText().toString();
+        String token = ((EditText) findViewById(R.id.fwd_token)).getText().toString();
+        boolean on = ((Switch) findViewById(R.id.fwd_enabled)).isChecked();
+        Forwarder.save(this, on, url, token);
+        renderForwarding();
+    }
+
+    private void renderForwarding() {
+        boolean on = Forwarder.enabled(this);
+        findViewById(R.id.fwd_settings).setAlpha(on ? 1f : 0.55f);
+        TextView status = findViewById(R.id.fwd_status);
+        if (!Forwarder.configured(this)) {
+            status.setText("Not set up yet.");
+        } else {
+            status.setText("Ready. Waiting to send: " + Forwarder.queued(this));
+        }
     }
 
     // ---- Work hours ---------------------------------------------------------------

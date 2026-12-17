@@ -77,4 +77,15 @@
     <string name="stay_title">Unread Glance is running</string>
     <string name="stay_text">Keeps your widget up to date</string>
     <string name="opened_app_only">Opened %s. This item\'s notification is gone, so the exact chat or email can\'t be opened directly.</string>
+    <string name="fwd_title">5. Forward work notifications (optional)</string>
+    <string name="fwd_body">Off by default. When on, Teams and Outlook notifications (not WhatsApp) are sent to your own Google Sheet, so another assistant can build reminders and a daily digest. Anything marked confidential, restricted or internal only is never sent. This reads notifications and sends them; it never replies, marks read, archives or deletes. Set this up only if your employer allows it. See the setup guide in the project (apps-script/README.md).</string>
+    <string name="fwd_switch">Send Teams &amp; Outlook to my Sheet</string>
+    <string name="fwd_url_hint">Apps Script web app URL (…/exec)</string>
+    <string name="fwd_token_hint">Secret token</string>
+    <string name="fwd_generate">Generate</string>
+    <string name="fwd_save">Save</string>
+    <string name="fwd_test">Send a test row</string>
+    <string name="fwd_saved">Saved</string>
+    <string name="fwd_need_url">Enter the web app URL and a token first</string>
+    <string name="fwd_test_sent">Test row queued. Check the \"Work notifications\" sheet in a few seconds.</string>
 </resources>
