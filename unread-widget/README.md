@@ -24,7 +24,9 @@ pages), so the widget uses tabs instead.
   switches to WhatsApp. A tab you pick by hand stays until the next start or end of work.
 - Tap ⚙ to open the setup screen.
 - An item leaves the widget once you read it in its app, on this phone or on another device. Swiping the notification away keeps it in the widget, because it's still unread.
-- Messages stay on the phone. The app doesn't have the internet permission.
+- Messages stay on the phone. The one exception is the optional **Forward work notifications**
+  feature (off by default); when you turn it on and add your own Google Sheet URL, it sends Teams
+  and Outlook notifications there. See [`apps-script/README.md`](apps-script/README.md).
 
 ## How it works
 
@@ -84,4 +86,5 @@ different signature, so you have to uninstall the old app before installing it.
 | `WorkHours.java` | Work-hours mode: settings, deciding the tab, alarm at each start and end of work |
 | `StayRunning.java` | Optional silent foreground service so HyperOS doesn't close the app |
 | `KeepAlive.java` | 15-minute check that restarts the listener and applies work hours |
+| `Forwarder.java` | Optional: posts Teams/Outlook notifications to the user's Google Sheet (off by default) |
 | `MainActivity.java` | Setup screen: access, keep running, add widget, work hours, diagnostics |
