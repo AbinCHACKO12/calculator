@@ -56,6 +56,7 @@ public class WhatsAppListener extends NotificationListenerService {
         instance = this;
         Diagnostics.listenerConnected(this);
         KeepAlive.schedule(this);
+        StayRunning.start(this);
         scanActive();
     }
 

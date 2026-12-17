@@ -71,4 +71,10 @@
     <string name="work_now_work">Now: work hours · showing %s</string>
     <string name="work_now_off">Now: after hours · showing WhatsApp</string>
     <string name="work_no_days">Pick at least one work day</string>
+    <string name="stay_switch">Stay running in the background</string>
+    <string name="stay_body">Recommended on Xiaomi. Without it, HyperOS closes the app now and then, and the widget loses the links to open the exact chat or email and the ✓ buttons for items already in it. It uses almost no battery. Android shows a small silent notification for it; to hide that, long-press it and turn that notification category off.</string>
+    <string name="stay_channel">Stay running</string>
+    <string name="stay_title">Unread Glance is running</string>
+    <string name="stay_text">Keeps your widget up to date</string>
+    <string name="opened_app_only">Opened %s. This item\'s notification is gone, so the exact chat or email can\'t be opened directly.</string>
 </resources>

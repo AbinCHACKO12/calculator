@@ -97,6 +97,19 @@
                 android:id="@+id/autostart"
                 style="@style/SecondaryButton"
                 android:text="@string/autostart" />
+
+            <Switch
+                android:id="@+id/stay_running"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:minHeight="48dp"
+                android:fontFamily="sans-serif-medium"
+                android:text="@string/stay_switch"
+                android:textColor="@color/text_primary"
+                android:textSize="15sp" />
+
+            <TextView style="@style/StepBody" android:text="@string/stay_body" />
         </LinearLayout>
 
         <!-- Step 2 -->

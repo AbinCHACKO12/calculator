@@ -68,6 +68,7 @@ public class ActionActivity extends Activity {
         // Open: the notification's own tap action goes straight to that chat or email.
         if (e != null && e.open != null && send(this, e.open, true)) return;
         startActivity(src.launchIntent(this));
+        Toast.makeText(this, getString(R.string.opened_app_only, getString(src.label)), Toast.LENGTH_LONG).show();
     }
 
     /** Fires another app's action. Returns false if that app has since withdrawn it. */

@@ -50,7 +50,8 @@ use. As a result:
 On some phones (Xiaomi, Oppo, Vivo, Samsung with strict battery saving) Android stops the
 listener in the background. The app checks every 15 minutes and whenever you tap a widget tab,
 restarting the listener and re-reading the notification shade. To stop it being killed in the
-first place, use the setup screen's **Keep it running** section: *Battery: no restrictions* and
+first place, turn on **Stay running in the background** (a silent foreground service that
+also keeps the open/mark-read actions in memory) and use the setup screen's **Keep it running** section: *Battery: no restrictions* and
 *Allow Autostart* (Xiaomi). On Xiaomi, also lock the app in Recents.
 
 ## Build from source
@@ -78,5 +79,6 @@ different signature, so you have to uninstall the old app before installing it.
 | `NotificationActions.java` | Keeps each notification's open and "Mark as read" actions in memory |
 | `ActionActivity.java` | Invisible screen that runs a row tap (open exact chat, or mark read) |
 | `WorkHours.java` | Work-hours mode: settings, deciding the tab, alarm at each start and end of work |
+| `StayRunning.java` | Optional silent foreground service so HyperOS doesn't close the app |
 | `KeepAlive.java` | 15-minute check that restarts the listener and applies work hours |
 | `MainActivity.java` | Setup screen: access, keep running, add widget, work hours, diagnostics |

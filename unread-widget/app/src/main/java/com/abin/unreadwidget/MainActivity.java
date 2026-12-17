@@ -58,6 +58,10 @@ public class MainActivity extends Activity {
         findViewById(R.id.battery).setOnClickListener(v -> openBatterySettings());
         findViewById(R.id.autostart).setOnClickListener(v -> openAutostart());
 
+        Switch stay = findViewById(R.id.stay_running);
+        stay.setChecked(StayRunning.enabled(this));
+        stay.setOnCheckedChangeListener((b, on) -> StayRunning.setEnabled(this, on));
+
         findViewById(R.id.clear).setOnClickListener(v -> {
             MessageStore.clear(this);
             refresh();
@@ -227,6 +231,7 @@ public class MainActivity extends Activity {
         // Restart the listener if the phone stopped it, and keep checking in the background.
         KeepAlive.ensureListening(this);
         KeepAlive.schedule(this);
+        StayRunning.start(this);
         refresh();
         MessageStore.refreshWidgets(this);
     }

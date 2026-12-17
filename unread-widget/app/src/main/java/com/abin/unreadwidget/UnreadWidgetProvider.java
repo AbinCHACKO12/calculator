@@ -50,6 +50,7 @@ public class UnreadWidgetProvider extends AppWidgetProvider {
             if (id != AppWidgetManager.INVALID_APPWIDGET_ID && src != null) {
                 prefs(ctx).edit().putString(String.valueOf(id), src.id).apply();
                 KeepAlive.ensureListening(ctx); // also picks up anything missed while stopped
+                StayRunning.start(ctx);
                 updateAll(ctx, AppWidgetManager.getInstance(ctx), new int[] {id});
             }
             return;
