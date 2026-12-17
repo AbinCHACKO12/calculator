@@ -1,0 +1,29 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.abin.unreadwidget'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.abin.unreadwidget'
+        minSdk 26
+        targetSdk 35
+        versionCode 8
+        versionName '1.7'
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            // Signed with the debug key so the APK can be sideloaded without extra setup.
+            signingConfig signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

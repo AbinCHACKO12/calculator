@@ -1,0 +1,373 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <ImageView
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/header_icon_bg"
+            android:contentDescription="@null"
+            android:padding="13dp"
+            android:src="@drawable/ic_chat" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:fontFamily="sans-serif-medium"
+            android:text="@string/setup_title"
+            android:textColor="@color/text_primary"
+            android:textSize="28sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="@string/setup_subtitle"
+            android:textColor="@color/text_secondary"
+            android:textSize="14sp" />
+
+        <!-- Step 1 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:background="@drawable/list_bg"
+            android:orientation="vertical"
+            android:padding="18dp">
+
+            <TextView style="@style/StepTitle" android:text="@string/step1" />
+            <TextView style="@style/StepBody" android:text="@string/step1_body" />
+
+            <TextView
+                android:id="@+id/status"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:fontFamily="sans-serif-medium"
+                android:textSize="14sp" />
+
+            <Button
+                android:id="@+id/grant"
+                style="@style/PrimaryButton" />
+
+            <TextView style="@style/StepBody" android:text="@string/step1_restricted" />
+
+            <Button
+                android:id="@+id/app_info"
+                style="@style/SecondaryButton"
+                android:text="@string/app_info" />
+        </LinearLayout>
+
+        <!-- Keep running (battery / autostart) -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/list_bg"
+            android:orientation="vertical"
+            android:padding="18dp">
+
+            <TextView style="@style/StepTitle" android:text="@string/step_keep" />
+            <TextView style="@style/StepBody" android:text="@string/step_keep_body" />
+
+            <TextView
+                android:id="@+id/battery_status"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:fontFamily="sans-serif-medium"
+                android:textSize="14sp" />
+
+            <Button
+                android:id="@+id/battery"
+                style="@style/PrimaryButton"
+                android:text="@string/battery" />
+
+            <Button
+                android:id="@+id/autostart"
+                style="@style/SecondaryButton"
+                android:text="@string/autostart" />
+
+            <Switch
+                android:id="@+id/stay_running"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:minHeight="48dp"
+                android:fontFamily="sans-serif-medium"
+                android:text="@string/stay_switch"
+                android:textColor="@color/text_primary"
+                android:textSize="15sp" />
+
+            <TextView style="@style/StepBody" android:text="@string/stay_body" />
+        </LinearLayout>
+
+        <!-- Step 2 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/list_bg"
+            android:orientation="vertical"
+            android:padding="18dp">
+
+            <TextView style="@style/StepTitle" android:text="@string/step2" />
+            <TextView style="@style/StepBody" android:text="@string/step2_body" />
+
+            <Button
+                android:id="@+id/add_widget"
+                style="@style/PrimaryButton"
+                android:text="@string/add_widget" />
+        </LinearLayout>
+
+        <!-- Work hours -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/list_bg"
+            android:orientation="vertical"
+            android:padding="18dp">
+
+            <TextView style="@style/StepTitle" android:text="@string/work_title" />
+            <TextView style="@style/StepBody" android:text="@string/work_body" />
+
+            <Switch
+                android:id="@+id/work_enabled"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="8dp"
+                android:fontFamily="sans-serif-medium"
+                android:text="@string/work_switch"
+                android:textColor="@color/text_primary"
+                android:textSize="15sp" />
+
+            <LinearLayout
+                android:id="@+id/work_settings"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <Button
+                        android:id="@+id/work_start"
+                        style="@style/SecondaryButton"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="6dp" />
+
+                    <Button
+                        android:id="@+id/work_end"
+                        style="@style/SecondaryButton"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:layout_marginStart="6dp" />
+                </LinearLayout>
+
+                <TextView
+                    style="@style/StepBody"
+                    android:layout_marginTop="14dp"
+                    android:text="@string/work_days" />
+
+                <LinearLayout
+                    android:id="@+id/work_days"
+                    android:layout_width="match_parent"
+                    android:layout_height="40dp"
+                    android:layout_marginTop="8dp"
+                    android:orientation="horizontal" />
+
+                <TextView
+                    style="@style/StepBody"
+                    android:layout_marginTop="14dp"
+                    android:text="@string/work_tab" />
+
+                <RadioGroup
+                    android:id="@+id/work_tab"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <RadioButton
+                        android:id="@+id/work_tab_teams"
+                        android:layout_width="0dp"
+                        android:layout_height="48dp"
+                        android:layout_weight="1"
+                        android:text="@string/tab_teams"
+                        android:textColor="@color/text_primary" />
+
+                    <RadioButton
+                        android:id="@+id/work_tab_outlook"
+                        android:layout_width="0dp"
+                        android:layout_height="48dp"
+                        android:layout_weight="1"
+                        android:text="@string/tab_outlook"
+                        android:textColor="@color/text_primary" />
+                </RadioGroup>
+
+                <TextView
+                    android:id="@+id/work_now"
+                    style="@style/StepBody"
+                    android:layout_marginTop="6dp"
+                    android:fontFamily="sans-serif-medium"
+                    android:textColor="@color/accent" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Forward work notifications (optional) -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/list_bg"
+            android:orientation="vertical"
+            android:padding="18dp">
+
+            <TextView style="@style/StepTitle" android:text="@string/fwd_title" />
+            <TextView style="@style/StepBody" android:text="@string/fwd_body" />
+
+            <Switch
+                android:id="@+id/fwd_enabled"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:minHeight="48dp"
+                android:fontFamily="sans-serif-medium"
+                android:text="@string/fwd_switch"
+                android:textColor="@color/text_primary"
+                android:textSize="15sp" />
+
+            <LinearLayout
+                android:id="@+id/fwd_settings"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <EditText
+                    android:id="@+id/fwd_url"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:hint="@string/fwd_url_hint"
+                    android:inputType="textUri"
+                    android:maxLines="3"
+                    android:textColor="@color/text_primary"
+                    android:textColorHint="@color/text_secondary"
+                    android:textSize="13sp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <EditText
+                        android:id="@+id/fwd_token"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:hint="@string/fwd_token_hint"
+                        android:inputType="text"
+                        android:maxLines="1"
+                        android:textColor="@color/text_primary"
+                        android:textColorHint="@color/text_secondary"
+                        android:textSize="13sp" />
+
+                    <Button
+                        android:id="@+id/fwd_gen"
+                        style="@style/SecondaryButton"
+                        android:layout_width="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:text="@string/fwd_generate" />
+                </LinearLayout>
+
+                <Button
+                    android:id="@+id/fwd_save"
+                    style="@style/PrimaryButton"
+                    android:text="@string/fwd_save" />
+
+                <Button
+                    android:id="@+id/fwd_test"
+                    style="@style/SecondaryButton"
+                    android:text="@string/fwd_test" />
+
+                <TextView
+                    android:id="@+id/fwd_status"
+                    style="@style/StepBody"
+                    android:layout_marginTop="6dp"
+                    android:fontFamily="monospace"
+                    android:textSize="12sp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Info -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/list_bg"
+            android:orientation="vertical"
+            android:padding="18dp">
+
+            <TextView style="@style/StepTitle" android:text="@string/step3" />
+            <TextView style="@style/StepBody" android:text="@string/step3_body" />
+
+            <TextView
+                android:id="@+id/count"
+                style="@style/StepBody"
+                android:layout_marginTop="12dp"
+                android:textColor="@color/text_primary" />
+
+            <Button
+                android:id="@+id/clear"
+                style="@style/SecondaryButton"
+                android:text="@string/clear" />
+        </LinearLayout>
+
+        <!-- Diagnostics -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/list_bg"
+            android:orientation="vertical"
+            android:padding="18dp">
+
+            <TextView style="@style/StepTitle" android:text="@string/diag_title" />
+            <TextView style="@style/StepBody" android:text="@string/diag_body" />
+
+            <TextView
+                android:id="@+id/diag"
+                style="@style/StepBody"
+                android:layout_marginTop="12dp"
+                android:fontFamily="monospace"
+                android:textColor="@color/text_primary"
+                android:textIsSelectable="true"
+                android:textSize="12sp" />
+
+            <Button
+                android:id="@+id/scan"
+                style="@style/PrimaryButton"
+                android:text="@string/scan" />
+
+            <Button
+                android:id="@+id/copy"
+                style="@style/SecondaryButton"
+                android:text="@string/copy" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

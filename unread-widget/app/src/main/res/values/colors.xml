@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg_top">#F2FFFFFF</color>
+    <color name="bg_bottom">#F2EEF7F1</color>
+    <color name="stroke">#14000000</color>
+    <color name="card">#FFF4F7F5</color>
+    <color name="text_primary">#FF111B21</color>
+    <color name="text_secondary">#FF5E6B72</color>
+    <color name="accent">#FF1DA851</color>
+    <color name="divider">#14000000</color>
+    <color name="screen_bg">#FFEEF7F1</color>
+</resources>
