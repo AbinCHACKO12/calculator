@@ -70,7 +70,13 @@ public class UnreadListService extends RemoteViewsService {
 
             row.setViewVisibility(R.id.divider,
                     position == items.size() - 1 ? View.GONE : View.VISIBLE);
-            row.setOnClickFillInIntent(R.id.row, new Intent());
+            row.setOnClickFillInIntent(R.id.row, ActionActivity.fillIn(m, ActionActivity.ACTION_OPEN));
+            // ✓ shows only when the app's notification has a "Mark as read" button.
+            boolean canRead = NotificationActions.canMarkRead(m.chatKey);
+            row.setViewVisibility(R.id.mark_read, canRead ? View.VISIBLE : View.GONE);
+            if (canRead) {
+                row.setOnClickFillInIntent(R.id.mark_read, ActionActivity.fillIn(m, ActionActivity.ACTION_READ));
+            }
             return row;
         }
 

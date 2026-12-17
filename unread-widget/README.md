@@ -12,7 +12,15 @@ pages), so the widget uses tabs instead.
 - Shows the contact or group name, the sender (in groups), the message and the time, with a
   coloured initial avatar.
 - Under the tabs: how many unread items, and from how many chats.
-- Tap a message to open its app. Tap ⚙ to open the setup screen.
+- **Tap a message to open that exact chat or email**, the same as tapping its notification. If
+  the notification is gone and the app was restarted, the app's home screen opens instead.
+- **Tap ✓ to mark it read** without opening the app. The ✓ shows only when the app's
+  notification has a "Mark as read" button: WhatsApp has one, and in Outlook you can add one
+  under Settings → Notifications → Notification actions. Teams notifications usually don't.
+- **Work-hours mode** (setup screen, section 4): pick your hours, work days and whether to show
+  Teams or Outlook. When work starts the widget switches to that tab, and when work ends it
+  switches to WhatsApp. A tab you pick by hand stays until the next start or end of work.
+- Tap ⚙ to open the setup screen.
 - An item leaves the widget once you read it in its app, on this phone or on another device. Swiping the notification away keeps it in the widget, because it's still unread.
 - Messages stay on the phone. The app doesn't have the internet permission.
 
@@ -67,4 +75,8 @@ different signature, so you have to uninstall the old app before installing it.
 | `MessageStore.java` | Stores up to 60 unread items per app (newest first) in private app storage and refreshes the widget |
 | `UnreadWidgetProvider.java` | Draws the tabs, switches between them and connects the scrollable list |
 | `UnreadListService.java` | Builds each message row (avatar, name, time, preview) |
-| `MainActivity.java` | Setup screen: notification access, add widget, clear list |
+| `NotificationActions.java` | Keeps each notification's open and "Mark as read" actions in memory |
+| `ActionActivity.java` | Invisible screen that runs a row tap (open exact chat, or mark read) |
+| `WorkHours.java` | Work-hours mode: settings, deciding the tab, alarm at each start and end of work |
+| `KeepAlive.java` | 15-minute check that restarts the listener and applies work hours |
+| `MainActivity.java` | Setup screen: access, keep running, add widget, work hours, diagnostics |

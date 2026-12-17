@@ -16,6 +16,9 @@ import android.provider.Settings;
 import android.service.notification.NotificationListenerService;
 import android.view.View;
 import android.widget.Button;
+import android.widget.LinearLayout;
+import android.widget.RadioGroup;
+import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -50,6 +53,8 @@ public class MainActivity extends Activity {
             pin.setVisibility(View.GONE);
         }
 
+        setupWorkHours();
+
         findViewById(R.id.battery).setOnClickListener(v -> openBatterySettings());
         findViewById(R.id.autostart).setOnClickListener(v -> openAutostart());
 
@@ -75,6 +80,95 @@ public class MainActivity extends Activity {
             cm.setPrimaryClip(ClipData.newPlainText("Unread Glance report", reportText()));
             Toast.makeText(this, R.string.copied, Toast.LENGTH_SHORT).show();
         });
+    }
+
+    // ---- Work hours ---------------------------------------------------------------
+
+    private int workStart, workEnd, workDays;
+    private final TextView[] dayViews = new TextView[7];
+
+    private void setupWorkHours() {
+        workStart = WorkHours.start(this);
+        workEnd = WorkHours.end(this);
+        workDays = WorkHours.days(this);
+
+        Switch enabled = findViewById(R.id.work_enabled);
+        enabled.setChecked(WorkHours.enabled(this));
+        enabled.setOnCheckedChangeListener((b, on) -> saveWorkHours());
+
+        RadioGroup tab = findViewById(R.id.work_tab);
+        tab.check(WorkHours.workTab(this) == Source.OUTLOOK ? R.id.work_tab_outlook : R.id.work_tab_teams);
+        tab.setOnCheckedChangeListener((g, id) -> saveWorkHours());
+
+        findViewById(R.id.work_start).setOnClickListener(v -> pickTime(true));
+        findViewById(R.id.work_end).setOnClickListener(v -> pickTime(false));
+
+        // Monday-first day chips, labelled in the phone's language.
+        LinearLayout row = findViewById(R.id.work_days);
+        java.text.DateFormatSymbols sym = java.text.DateFormatSymbols.getInstance();
+        String[] narrow = sym.getShortWeekdays(); // index 1 = Sunday … 7 = Saturday
+        int[] calendarDay = {2, 3, 4, 5, 6, 7, 1};
+        int size = (int) (36 * getResources().getDisplayMetrics().density);
+        for (int i = 0; i < 7; i++) {
+            TextView d = new TextView(this);
+            String label = narrow[calendarDay[i]];
+            d.setText(label.isEmpty() ? "?" : label.substring(0, 1).toUpperCase(java.util.Locale.getDefault()));
+            d.setGravity(android.view.Gravity.CENTER);
+            d.setTextSize(14);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, size, 1f);
+            lp.setMargins(3, 0, 3, 0);
+            d.setLayoutParams(lp);
+            final int bit = 1 << i;
+            d.setOnClickListener(v -> {
+                int next = workDays ^ bit;
+                if (next == 0) {
+                    Toast.makeText(this, R.string.work_no_days, Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                workDays = next;
+                saveWorkHours();
+            });
+            dayViews[i] = d;
+            row.addView(d);
+        }
+        renderWorkHours();
+    }
+
+    private void pickTime(boolean start) {
+        int value = start ? workStart : workEnd;
+        new android.app.TimePickerDialog(this, (view, h, m) -> {
+            if (start) workStart = h * 60 + m; else workEnd = h * 60 + m;
+            saveWorkHours();
+        }, value / 60, value % 60, android.text.format.DateFormat.is24HourFormat(this)).show();
+    }
+
+    private void saveWorkHours() {
+        boolean on = ((Switch) findViewById(R.id.work_enabled)).isChecked();
+        Source tab = ((RadioGroup) findViewById(R.id.work_tab)).getCheckedRadioButtonId() == R.id.work_tab_outlook
+                ? Source.OUTLOOK : Source.TEAMS;
+        WorkHours.save(this, on, workStart, workEnd, workDays, tab);
+        renderWorkHours();
+    }
+
+    private void renderWorkHours() {
+        boolean on = WorkHours.enabled(this);
+        findViewById(R.id.work_settings).setAlpha(on ? 1f : 0.45f);
+        ((Button) findViewById(R.id.work_start)).setText(getString(R.string.work_start, WorkHours.formatTime(this, workStart)));
+        ((Button) findViewById(R.id.work_end)).setText(getString(R.string.work_end, WorkHours.formatTime(this, workEnd)));
+        for (int i = 0; i < 7; i++) {
+            boolean dayOn = (workDays & (1 << i)) != 0;
+            dayViews[i].setBackgroundResource(dayOn ? R.drawable.day_on : R.drawable.day_off);
+            dayViews[i].setTextColor(dayOn ? 0xFFFFFFFF : getColor(R.color.text_secondary));
+        }
+        TextView now = findViewById(R.id.work_now);
+        Source current = WorkHours.currentTab(this);
+        if (current == null) {
+            now.setText("");
+        } else if (current == Source.WHATSAPP) {
+            now.setText(R.string.work_now_off);
+        } else {
+            now.setText(getString(R.string.work_now_work, getString(current.label)));
+        }
     }
 
     private void openBatterySettings() {

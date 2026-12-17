@@ -32,6 +32,20 @@
             </intent-filter>
         </activity>
 
+        <!-- Invisible: runs a widget tap (open the exact chat, or mark it read). -->
+        <activity
+            android:name=".ActionActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
+        <!-- Work-hours mode: switches the widget's tab when work starts and ends. -->
+        <receiver
+            android:name=".WorkHours"
+            android:exported="false" />
+
         <service
             android:name=".WhatsAppListener"
             android:exported="true"

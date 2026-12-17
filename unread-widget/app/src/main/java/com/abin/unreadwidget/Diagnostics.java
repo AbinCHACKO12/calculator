@@ -86,6 +86,9 @@ final class Diagnostics {
         SharedPreferences p = prefs(ctx);
         StringBuilder sb = new StringBuilder();
         sb.append("Listener running now: ").append(WhatsAppListener.isRunning() ? "yes" : "NO");
+        sb.append("\nNotification actions held: ").append(NotificationActions.summary());
+        sb.append("\nWork-hours mode: ").append(WorkHours.enabled(ctx)
+                ? "on, now showing " + WorkHours.currentTab(ctx).name() : "off");
         sb.append("\nListener connected: ").append(time(ctx, p.getLong("connected_at", 0)));
         long disc = p.getLong("disconnected_at", 0);
         if (disc > p.getLong("connected_at", 0)) sb.append("  (stopped ").append(time(ctx, disc)).append(')');

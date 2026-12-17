@@ -133,6 +133,7 @@ public class WhatsAppListener extends NotificationListenerService {
             }
         }
         if (!msgs.isEmpty()) {
+            NotificationActions.remember(chatKey, n); // before saving, so the ✓ shows at once
             MessageStore.replaceChat(this, chatKey, msgs);
             Diagnostics.sawApp(this, src, "saved " + msgs.size() + " message(s) from \"" + title + "\"", details);
             return;
@@ -164,6 +165,7 @@ public class WhatsAppListener extends NotificationListenerService {
             return;
         }
         // The notification shows its current state, so it replaces what was stored for it.
+        NotificationActions.remember(chatKey, n); // before saving, so the ✓ shows at once
         MessageStore.replaceChat(this, chatKey, msgs);
         Diagnostics.sawApp(this, src, "saved " + msgs.size() + " item(s) from \"" + title + "\"", details);
     }
@@ -208,6 +210,7 @@ public class WhatsAppListener extends NotificationListenerService {
             // device), and a tap opens it. A plain swipe-away keeps it in the widget,
             // because it's still unread.
             if (reason == REASON_APP_CANCEL || reason == REASON_APP_CANCEL_ALL || reason == REASON_CLICK) {
+                NotificationActions.forget(sbn.getKey());
                 MessageStore.removeChat(this, sbn.getKey());
             }
         } catch (Throwable t) {

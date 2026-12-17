@@ -43,6 +43,7 @@ public class KeepAlive extends JobService {
     @Override
     public boolean onStartJob(JobParameters params) {
         ensureListening(this);
+        WorkHours.apply(this); // in case the work-hours alarm came late or was lost
         return false;
     }
 

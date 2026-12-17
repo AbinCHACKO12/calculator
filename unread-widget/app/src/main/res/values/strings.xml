@@ -37,7 +37,7 @@
     <string name="step2_body">Tap below, or long-press your home screen → Widgets → Unread Glance. Tap a tab (Teams, Outlook, WhatsApp) to switch; tap the open tab to jump into that app. Stretch it taller or shorter as you like; the list scrolls.</string>
     <string name="add_widget">Add widget to home screen</string>
     <string name="step3">Good to know</string>
-    <string name="step3_body">• Messages show up as they arrive after setup, not older ones.\n• A message leaves the widget once you read it in its app.\n• Swiping away the notification keeps it in the widget.\n• Notifications must be on in each app, with message previews shown. In Outlook, also check notifications are on for each account.\n• For Teams and Outlook, sign in to the apps on this phone first.</string>
+    <string name="step3_body">• Messages show up as they arrive after setup, not older ones.\n• A message leaves the widget once you read it in its app.\n• Swiping away the notification keeps it in the widget.\n• Tap a message to open that exact chat or email. Tap ✓ to mark it read without opening the app. The ✓ appears only when the app\'s notification has a \"Mark as read\" button. In Outlook you can add one: Settings → Notifications → Notification actions → Mark as read.\n• Notifications must be on in each app, with message previews shown. In Outlook, also check notifications are on for each account.\n• For Teams and Outlook, sign in to the apps on this phone first.</string>
     <string name="clear">Clear the list</string>
     <string name="cleared">List cleared</string>
     <plurals name="stored_count">
@@ -58,4 +58,17 @@
     <string name="battery_off">● Battery saver can stop the app</string>
     <string name="autostart">Allow Autostart</string>
     <string name="autostart_hint">Find Unread Glance in the list and turn Autostart on</string>
+    <string name="mark_read">Mark as read</string>
+    <string name="marked_read">Marked as read</string>
+    <string name="cant_mark_read">This app\'s notification has no \"Mark as read\" button, so it can\'t be marked read from here. Open it instead.</string>
+    <string name="work_title">4. Work hours</string>
+    <string name="work_body">When work starts, the widget switches to Teams or Outlook. When work ends, it switches to WhatsApp. You can still tap any tab; it only switches again at the next start or end of work.</string>
+    <string name="work_switch">Switch tabs with my work hours</string>
+    <string name="work_start">Starts %s</string>
+    <string name="work_end">Ends %s</string>
+    <string name="work_days">Work days</string>
+    <string name="work_tab">During work hours, show</string>
+    <string name="work_now_work">Now: work hours · showing %s</string>
+    <string name="work_now_off">Now: after hours · showing WhatsApp</string>
+    <string name="work_no_days">Pick at least one work day</string>
 </resources>

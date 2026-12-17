@@ -27,7 +27,19 @@ public class UnreadWidgetProvider extends AppWidgetProvider {
     public void onUpdate(Context ctx, AppWidgetManager mgr, int[] ids) {
         KeepAlive.schedule(ctx);
         KeepAlive.ensureListening(ctx);
+        WorkHours.apply(ctx);
         updateAll(ctx, mgr, ids);
+    }
+
+    /** Switches every widget to one tab (used by work-hours mode). */
+    static void selectForAll(Context ctx, Source src) {
+        if (src == null) return;
+        AppWidgetManager mgr = AppWidgetManager.getInstance(ctx);
+        int[] ids = mgr.getAppWidgetIds(new ComponentName(ctx, UnreadWidgetProvider.class));
+        SharedPreferences.Editor e = prefs(ctx).edit();
+        for (int id : ids) e.putString(String.valueOf(id), src.id);
+        e.apply();
+        if (ids.length > 0) updateAll(ctx, mgr, ids);
     }
 
     @Override
@@ -56,6 +68,11 @@ public class UnreadWidgetProvider extends AppWidgetProvider {
     static Source selected(Context ctx, int widgetId, List<MessageStore.Message> all) {
         Source s = Source.forId(prefs(ctx).getString(String.valueOf(widgetId), ""));
         if (s != null) return s;
+        s = WorkHours.currentTab(ctx); // work-hours mode decides, if it's on
+        if (s != null) {
+            prefs(ctx).edit().putString(String.valueOf(widgetId), s.id).apply();
+            return s;
+        }
         s = Source.values()[0];
         for (Source c : Source.values()) {
             if (!MessageStore.only(all, c).isEmpty()) { s = c; break; }
@@ -121,9 +138,12 @@ public class UnreadWidgetProvider extends AppWidgetProvider {
                     access ? sel.launchIntent(ctx) : new Intent(ctx, MainActivity.class),
                     PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
 
-            // Tapping a message opens its app. Mutable so rows can fill in extras.
+            // Tapping a row opens that exact chat or email, and its ✓ marks it read; both go
+            // through ActionActivity. Mutable so each row can fill in which item it is.
+            Intent action = new Intent(ctx, ActionActivity.class)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION);
             rv.setPendingIntentTemplate(R.id.list, PendingIntent.getActivity(ctx, id * 10 + 8,
-                    sel.launchIntent(ctx), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_MUTABLE));
+                    action, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_MUTABLE));
 
             mgr.updateAppWidget(id, rv);
         }
