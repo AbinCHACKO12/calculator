@@ -31,6 +31,13 @@ public final class MessageStore {
         public final String sender;    // who wrote it (differs from chatTitle in groups)
         public final String text;
         public final long time;
+        /** A saved link to the exact chat (see DeepLinks), or "" if there's none. */
+        public String link = "";
+
+        public Message withLink(String l) {
+            link = l == null ? "" : l;
+            return this;
+        }
 
         public Message(Source source, String chatKey, String chatTitle, String sender, String text, long time) {
             this.source = source;
@@ -52,13 +59,13 @@ public final class MessageStore {
         JSONObject toJson() throws JSONException {
             return new JSONObject()
                     .put("a", source.id).put("k", chatKey).put("c", chatTitle).put("s", sender)
-                    .put("t", text).put("w", time);
+                    .put("t", text).put("w", time).put("l", link);
         }
 
         static Message fromJson(JSONObject o) {
             Source src = Source.forId(o.optString("a", "whatsapp"));
             return new Message(src == null ? Source.WHATSAPP : src, o.optString("k"), o.optString("c"), o.optString("s"),
-                    o.optString("t"), o.optLong("w"));
+                    o.optString("t"), o.optLong("w")).withLink(o.optString("l", ""));
         }
     }
 

@@ -19,6 +19,7 @@ public class ActionActivity extends Activity {
     static final String EXTRA_KEY = "chat_key";
     static final String EXTRA_SOURCE = "source";
     static final String EXTRA_ACTION = "action";
+    static final String EXTRA_LINK = "link";
     static final String ACTION_OPEN = "open";
     static final String ACTION_READ = "read";
 
@@ -27,7 +28,8 @@ public class ActionActivity extends Activity {
         return new Intent()
                 .putExtra(EXTRA_KEY, m.chatKey)
                 .putExtra(EXTRA_SOURCE, m.source.id)
-                .putExtra(EXTRA_ACTION, action);
+                .putExtra(EXTRA_ACTION, action)
+                .putExtra(EXTRA_LINK, m.link);
     }
 
     private boolean handled;
@@ -67,6 +69,9 @@ public class ActionActivity extends Activity {
 
         // Open: the notification's own tap action goes straight to that chat or email.
         if (e != null && e.open != null && send(this, e.open, true)) return;
+        // Next best: the saved link to the chat (WhatsApp one-to-one chats, Teams).
+        String link = intent.getStringExtra(EXTRA_LINK);
+        if (link != null && !link.isEmpty() && DeepLinks.open(this, src, link)) return;
         startActivity(src.launchIntent(this));
         Toast.makeText(this, getString(R.string.opened_app_only, getString(src.label)), Toast.LENGTH_LONG).show();
     }

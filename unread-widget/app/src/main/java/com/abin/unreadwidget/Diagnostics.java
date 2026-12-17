@@ -86,7 +86,13 @@ final class Diagnostics {
         SharedPreferences p = prefs(ctx);
         StringBuilder sb = new StringBuilder();
         sb.append("Listener running now: ").append(WhatsAppListener.isRunning() ? "yes" : "NO");
+        sb.append("\nStay-running service: ").append(StayRunning.enabled(ctx)
+                ? (StayRunning.running ? "on, running" : "on, NOT running") : "off");
         sb.append("\nNotification actions held: ").append(NotificationActions.summary());
+        int linked = 0;
+        java.util.List<MessageStore.Message> stored = MessageStore.load(ctx);
+        for (MessageStore.Message m : stored) if (!m.link.isEmpty()) linked++;
+        sb.append("\nItems with a saved chat link: ").append(linked).append(" of ").append(stored.size());
         sb.append("\nWork-hours mode: ").append(WorkHours.enabled(ctx)
                 ? "on, now showing " + WorkHours.currentTab(ctx).name() : "off");
         sb.append("\nListener connected: ").append(time(ctx, p.getLong("connected_at", 0)));

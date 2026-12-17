@@ -13,7 +13,9 @@ pages), so the widget uses tabs instead.
   coloured initial avatar.
 - Under the tabs: how many unread items, and from how many chats.
 - **Tap a message to open that exact chat or email**, the same as tapping its notification. If
-  the notification is gone and the app was restarted, the app's home screen opens instead.
+  the notification is gone and the app was restarted, a saved chat link is used instead:
+  WhatsApp one-to-one chats (via the contact's number) and Teams chats (via the chat's thread
+  ID). Outlook notifications carry no email ID, so those open Outlook's inbox.
 - **Tap ✓ to mark it read** without opening the app. The ✓ shows only when the app's
   notification has a "Mark as read" button: WhatsApp has one, and in Outlook you can add one
   under Settings → Notifications → Notification actions. Teams notifications usually don't.
@@ -77,6 +79,7 @@ different signature, so you have to uninstall the old app before installing it.
 | `UnreadWidgetProvider.java` | Draws the tabs, switches between them and connects the scrollable list |
 | `UnreadListService.java` | Builds each message row (avatar, name, time, preview) |
 | `NotificationActions.java` | Keeps each notification's open and "Mark as read" actions in memory |
+| `DeepLinks.java` | Saved links to an exact WhatsApp or Teams chat that survive restarts |
 | `ActionActivity.java` | Invisible screen that runs a row tap (open exact chat, or mark read) |
 | `WorkHours.java` | Work-hours mode: settings, deciding the tab, alarm at each start and end of work |
 | `StayRunning.java` | Optional silent foreground service so HyperOS doesn't close the app |

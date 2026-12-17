@@ -25,6 +25,7 @@ public class StayRunning extends Service {
     private static final String CHANNEL = "stay_running";
     private static final int NOTIFICATION_ID = 1;
     private static final String PREFS = "stay_running";
+    static volatile boolean running;
 
     static boolean enabled(Context c) {
         return prefs(c).getBoolean("enabled", true);
@@ -76,9 +77,16 @@ public class StayRunning extends Service {
             stopSelf();
             return START_NOT_STICKY;
         }
+        running = true;
         // The listener lives in this same process; make sure it's connected too.
         KeepAlive.ensureListening(this);
         return START_STICKY;
+    }
+
+    @Override
+    public void onDestroy() {
+        running = false;
+        super.onDestroy();
     }
 
     @Override

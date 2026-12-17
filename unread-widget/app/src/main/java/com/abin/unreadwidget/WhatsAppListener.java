@@ -99,6 +99,7 @@ public class WhatsAppListener extends NotificationListenerService {
         boolean summary = (n.flags & Notification.FLAG_GROUP_SUMMARY) != 0;
         String details = "pkg=" + sbn.getPackageName() + " user=" + sbn.getUser() + " category=" + n.category
                 + " summary=" + summary + " ongoing=" + ((n.flags & Notification.FLAG_ONGOING_EVENT) != 0)
+                + " chatId=" + maskedId(n.getShortcutId()) + " tag=" + maskedId(sbn.getTag())
                 + "\nkeys=" + (extras == null ? "none" : extras.keySet());
 
         if (extras == null) { Diagnostics.sawApp(this, src, "skipped: no content", details); return; }
@@ -135,8 +136,11 @@ public class WhatsAppListener extends NotificationListenerService {
         }
         if (!msgs.isEmpty()) {
             NotificationActions.remember(chatKey, n); // before saving, so the ✓ shows at once
+            String link = DeepLinks.forNotification(src, sbn);
+            for (MessageStore.Message m : msgs) m.withLink(link);
             MessageStore.replaceChat(this, chatKey, msgs);
-            Diagnostics.sawApp(this, src, "saved " + msgs.size() + " message(s) from \"" + title + "\"", details);
+            Diagnostics.sawApp(this, src, "saved " + msgs.size() + " message(s) from \"" + title + "\""
+                    + actionsNote(chatKey, link), details);
             return;
         }
 
@@ -167,8 +171,19 @@ public class WhatsAppListener extends NotificationListenerService {
         }
         // The notification shows its current state, so it replaces what was stored for it.
         NotificationActions.remember(chatKey, n); // before saving, so the ✓ shows at once
+        String link = DeepLinks.forNotification(src, sbn);
+        for (MessageStore.Message m : msgs) m.withLink(link);
         MessageStore.replaceChat(this, chatKey, msgs);
-        Diagnostics.sawApp(this, src, "saved " + msgs.size() + " item(s) from \"" + title + "\"", details);
+        Diagnostics.sawApp(this, src, "saved " + msgs.size() + " item(s) from \"" + title + "\""
+                + actionsNote(chatKey, link), details);
+    }
+
+    /** " [open ✓, mark-read ✗, saved link ✓]": what a tap on this item will be able to do. */
+    private static String actionsNote(String chatKey, String link) {
+        NotificationActions.Entry e = NotificationActions.get(chatKey);
+        return " [open " + (e != null && e.open != null ? "✓" : "✗")
+                + ", mark-read " + (e != null && e.markRead != null ? "✓" : "✗")
+                + ", saved link " + (link != null ? "✓" : "✗") + "]";
     }
 
     /** True if other notifications of the same app and group are showing. */
@@ -206,7 +221,11 @@ public class WhatsAppListener extends NotificationListenerService {
     @Override
     public void onNotificationRemoved(StatusBarNotification sbn, RankingMap rankingMap, int reason) {
         try {
-            if (Source.forPackage(sbn.getPackageName()) == null) return;
+            Source src = Source.forPackage(sbn.getPackageName());
+            if (src == null) return;
+            if ((sbn.getNotification().flags & Notification.FLAG_GROUP_SUMMARY) == 0) {
+                Diagnostics.log(this, src.name() + ": notification removed, " + reasonText(reason));
+            }
             // The app clears its notification when the message is read (here or on another
             // device), and a tap opens it. A plain swipe-away keeps it in the widget,
             // because it's still unread.
@@ -216,6 +235,28 @@ public class WhatsAppListener extends NotificationListenerService {
             }
         } catch (Throwable t) {
             Diagnostics.error(this, t);
+        }
+    }
+
+    /** Shows only the kind of ID ("…@s.whatsapp.net", "19:…@thread.v2"), never the number. */
+    private static String maskedId(String id) {
+        if (id == null) return "none";
+        int at = id.indexOf('@');
+        String head = id.startsWith("19:") ? "19:" : "";
+        return at >= 0 ? head + "…" + id.substring(at) : head + "…(" + id.length() + " chars)";
+    }
+
+    private static String reasonText(int reason) {
+        switch (reason) {
+            case REASON_APP_CANCEL:
+            case REASON_APP_CANCEL_ALL: return "cleared by the app (read) → removed from widget";
+            case REASON_CLICK: return "tapped → removed from widget";
+            case REASON_CANCEL: return "swiped away → kept";
+            case REASON_CANCEL_ALL: return "cleared with Clear all → kept";
+            case REASON_TIMEOUT: return "timed out → kept";
+            case REASON_LISTENER_CANCEL: return "cleared by another app → kept";
+            case REASON_GROUP_SUMMARY_CANCELED: return "its group was cleared → kept";
+            default: return "reason " + reason + " → kept";
         }
     }
 
